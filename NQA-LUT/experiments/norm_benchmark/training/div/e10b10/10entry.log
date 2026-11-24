@@ -1,0 +1,100 @@
+2026-10-18 13:33:39,083 - INFO: Training Configuration:
+2026-10-18 13:33:39,084 - INFO: {
+  "function": "div",
+  "x_range": [
+    0.5,
+    4.0
+  ],
+  "num_entries": 10,
+  "total_epochs": 40000,
+  "warmup_epochs": 1000,
+  "base_lr": 0.001,
+  "weight_decay": 0.0001,
+  "range_weight": 0.1,
+  "prox_weight": 0.1,
+  "device": "cuda:0"
+}
+2026-10-18 13:33:39,596 - INFO: Epoch [0/40000], Total Loss: 2.264e+01, Main Loss: 2.264e+01, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.009e-04
+2026-10-18 13:33:40,606 - INFO: Epoch [500/40000], Total Loss: 7.208e+00, Main Loss: 7.193e+00, Range Loss: 0.000e+00, Prox Loss: 1.529e-02, LR: 5.509e-04
+2026-10-18 13:33:41,621 - INFO: Epoch [1000/40000], Total Loss: 6.310e-01, Main Loss: 6.027e-01, Range Loss: 0.000e+00, Prox Loss: 2.830e-02, LR: 1.000e-03
+2026-10-18 13:33:42,634 - INFO: Epoch [1500/40000], Total Loss: 2.880e-01, Main Loss: 2.774e-01, Range Loss: 0.000e+00, Prox Loss: 1.060e-02, LR: 9.996e-04
+2026-10-18 13:33:43,658 - INFO: Epoch [2000/40000], Total Loss: 9.225e-02, Main Loss: 9.191e-02, Range Loss: 0.000e+00, Prox Loss: 3.366e-04, LR: 9.984e-04
+2026-10-18 13:33:44,668 - INFO: Epoch [2500/40000], Total Loss: 2.392e-02, Main Loss: 2.392e-02, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.964e-04
+2026-10-18 13:33:45,694 - INFO: Epoch [3000/40000], Total Loss: 1.059e-02, Main Loss: 1.059e-02, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.936e-04
+2026-10-18 13:33:46,695 - INFO: Epoch [3500/40000], Total Loss: 8.418e-03, Main Loss: 8.418e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.900e-04
+2026-10-18 13:33:47,700 - INFO: Epoch [4000/40000], Total Loss: 7.439e-03, Main Loss: 7.439e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.856e-04
+2026-10-18 13:33:48,728 - INFO: Epoch [4500/40000], Total Loss: 6.756e-03, Main Loss: 6.756e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.804e-04
+2026-10-18 13:33:49,751 - INFO: Epoch [5000/40000], Total Loss: 6.236e-03, Main Loss: 6.236e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.745e-04
+2026-10-18 13:33:50,762 - INFO: Epoch [5500/40000], Total Loss: 5.754e-03, Main Loss: 5.754e-03, Range Loss: 0.000e+00, Prox Loss: 4.061e-07, LR: 9.678e-04
+2026-10-18 13:33:51,783 - INFO: Epoch [6000/40000], Total Loss: 5.273e-03, Main Loss: 5.267e-03, Range Loss: 0.000e+00, Prox Loss: 5.836e-06, LR: 9.604e-04
+2026-10-18 13:33:52,793 - INFO: Epoch [6500/40000], Total Loss: 4.753e-03, Main Loss: 4.753e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.522e-04
+2026-10-18 13:33:53,807 - INFO: Epoch [7000/40000], Total Loss: 4.181e-03, Main Loss: 4.181e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.433e-04
+2026-10-18 13:33:54,822 - INFO: Epoch [7500/40000], Total Loss: 3.654e-03, Main Loss: 3.654e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.337e-04
+2026-10-18 13:33:55,814 - INFO: Epoch [8000/40000], Total Loss: 3.297e-03, Main Loss: 3.281e-03, Range Loss: 0.000e+00, Prox Loss: 1.566e-05, LR: 9.233e-04
+2026-10-18 13:33:56,813 - INFO: Epoch [8500/40000], Total Loss: 2.898e-03, Main Loss: 2.898e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.124e-04
+2026-10-18 13:33:57,802 - INFO: Epoch [9000/40000], Total Loss: 2.510e-03, Main Loss: 2.510e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.007e-04
+2026-10-18 13:33:57,927 - INFO: Epoch [9500/40000], Total Loss: 2.149e-03, Main Loss: 2.149e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 8.884e-04
+2026-10-18 13:33:58,941 - INFO: Epoch [10000/40000], Total Loss: 1.809e-03, Main Loss: 1.809e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 8.755e-04
+2026-10-18 13:33:59,984 - INFO: Epoch [10500/40000], Total Loss: 1.516e-03, Main Loss: 1.516e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 8.620e-04
+2026-10-18 13:34:00,991 - INFO: Epoch [11000/40000], Total Loss: 1.257e-03, Main Loss: 1.257e-03, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 8.479e-04
+2026-10-18 13:34:02,032 - INFO: Epoch [11500/40000], Total Loss: 1.046e-03, Main Loss: 1.041e-03, Range Loss: 4.923e-06, Prox Loss: 0.000e+00, LR: 8.332e-04
+2026-10-18 13:34:03,028 - INFO: Epoch [12000/40000], Total Loss: 8.723e-04, Main Loss: 8.723e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 8.180e-04
+2026-10-18 13:34:04,061 - INFO: Epoch [12500/40000], Total Loss: 7.170e-04, Main Loss: 7.170e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 8.023e-04
+2026-10-18 13:34:05,069 - INFO: Epoch [13000/40000], Total Loss: 5.923e-04, Main Loss: 5.923e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 7.862e-04
+2026-10-18 13:34:06,079 - INFO: Epoch [13500/40000], Total Loss: 4.792e-04, Main Loss: 4.792e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 7.695e-04
+2026-10-18 13:34:07,093 - INFO: Epoch [14000/40000], Total Loss: 3.914e-04, Main Loss: 3.914e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 7.525e-04
+2026-10-18 13:34:08,118 - INFO: Epoch [14500/40000], Total Loss: 3.191e-04, Main Loss: 3.191e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 7.350e-04
+2026-10-18 13:34:09,123 - INFO: Epoch [15000/40000], Total Loss: 2.747e-04, Main Loss: 2.747e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 7.172e-04
+2026-10-18 13:34:10,131 - INFO: Epoch [15500/40000], Total Loss: 2.499e-04, Main Loss: 2.499e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 6.990e-04
+2026-10-18 13:34:11,137 - INFO: Epoch [16000/40000], Total Loss: 2.241e-04, Main Loss: 2.241e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 6.805e-04
+2026-10-18 13:34:12,139 - INFO: Epoch [16500/40000], Total Loss: 2.133e-04, Main Loss: 2.133e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 6.617e-04
+2026-10-18 13:34:13,125 - INFO: Epoch [17000/40000], Total Loss: 2.011e-04, Main Loss: 2.011e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 6.427e-04
+2026-10-18 13:34:14,103 - INFO: Epoch [17500/40000], Total Loss: 1.936e-04, Main Loss: 1.936e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 6.234e-04
+2026-10-18 13:34:15,094 - INFO: Epoch [18000/40000], Total Loss: 1.914e-04, Main Loss: 1.838e-04, Range Loss: 0.000e+00, Prox Loss: 7.612e-06, LR: 6.040e-04
+2026-10-18 13:34:16,083 - INFO: Epoch [18500/40000], Total Loss: 1.786e-04, Main Loss: 1.786e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 5.844e-04
+2026-10-18 13:34:17,095 - INFO: Epoch [19000/40000], Total Loss: 1.707e-04, Main Loss: 1.707e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 5.646e-04
+2026-10-18 13:34:18,066 - INFO: Epoch [19500/40000], Total Loss: 1.663e-04, Main Loss: 1.663e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 5.448e-04
+2026-10-18 13:34:19,067 - INFO: Epoch [20000/40000], Total Loss: 1.594e-04, Main Loss: 1.594e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 5.249e-04
+2026-10-18 13:34:20,041 - INFO: Epoch [20500/40000], Total Loss: 1.550e-04, Main Loss: 1.550e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 5.050e-04
+2026-10-18 13:34:21,015 - INFO: Epoch [21000/40000], Total Loss: 1.527e-04, Main Loss: 1.527e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 4.850e-04
+2026-10-18 13:34:21,982 - INFO: Epoch [21500/40000], Total Loss: 1.475e-04, Main Loss: 1.475e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 4.651e-04
+2026-10-18 13:34:22,970 - INFO: Epoch [22000/40000], Total Loss: 1.442e-04, Main Loss: 1.442e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 4.453e-04
+2026-10-18 13:34:23,960 - INFO: Epoch [22500/40000], Total Loss: 1.386e-04, Main Loss: 1.386e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 4.256e-04
+2026-10-18 13:34:24,947 - INFO: Epoch [23000/40000], Total Loss: 1.350e-04, Main Loss: 1.350e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 4.059e-04
+2026-10-18 13:34:25,905 - INFO: Epoch [23500/40000], Total Loss: 1.282e-04, Main Loss: 1.282e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 3.865e-04
+2026-10-18 13:34:26,875 - INFO: Epoch [24000/40000], Total Loss: 1.257e-04, Main Loss: 1.257e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 3.672e-04
+2026-10-18 13:34:27,866 - INFO: Epoch [24500/40000], Total Loss: 1.235e-04, Main Loss: 1.235e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 3.482e-04
+2026-10-18 13:34:28,858 - INFO: Epoch [25000/40000], Total Loss: 1.181e-04, Main Loss: 1.181e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 3.294e-04
+2026-10-18 13:34:29,837 - INFO: Epoch [25500/40000], Total Loss: 1.163e-04, Main Loss: 1.163e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 3.109e-04
+2026-10-18 13:34:29,991 - INFO: Epoch [26000/40000], Total Loss: 1.155e-04, Main Loss: 1.155e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.928e-04
+2026-10-18 13:34:30,956 - INFO: Epoch [26500/40000], Total Loss: 1.096e-04, Main Loss: 1.096e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.749e-04
+2026-10-18 13:34:31,927 - INFO: Epoch [27000/40000], Total Loss: 1.077e-04, Main Loss: 1.077e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.575e-04
+2026-10-18 13:34:32,922 - INFO: Epoch [27500/40000], Total Loss: 1.058e-04, Main Loss: 1.058e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.404e-04
+2026-10-18 13:34:33,889 - INFO: Epoch [28000/40000], Total Loss: 1.024e-04, Main Loss: 1.024e-04, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.238e-04
+2026-10-18 13:34:34,873 - INFO: Epoch [28500/40000], Total Loss: 9.979e-05, Main Loss: 9.979e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.076e-04
+2026-10-18 13:34:35,849 - INFO: Epoch [29000/40000], Total Loss: 9.817e-05, Main Loss: 9.817e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.919e-04
+2026-10-18 13:34:36,819 - INFO: Epoch [29500/40000], Total Loss: 9.545e-05, Main Loss: 9.545e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.767e-04
+2026-10-18 13:34:37,780 - INFO: Epoch [30000/40000], Total Loss: 9.313e-05, Main Loss: 9.313e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.621e-04
+2026-10-18 13:34:38,765 - INFO: Epoch [30500/40000], Total Loss: 9.173e-05, Main Loss: 9.173e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.480e-04
+2026-10-18 13:34:39,770 - INFO: Epoch [31000/40000], Total Loss: 9.016e-05, Main Loss: 9.016e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.345e-04
+2026-10-18 13:34:40,777 - INFO: Epoch [31500/40000], Total Loss: 8.824e-05, Main Loss: 8.824e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.215e-04
+2026-10-18 13:34:41,773 - INFO: Epoch [32000/40000], Total Loss: 8.653e-05, Main Loss: 8.644e-05, Range Loss: 0.000e+00, Prox Loss: 8.419e-08, LR: 1.093e-04
+2026-10-18 13:34:42,764 - INFO: Epoch [32500/40000], Total Loss: 8.433e-05, Main Loss: 8.433e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 9.760e-05
+2026-10-18 13:34:43,757 - INFO: Epoch [33000/40000], Total Loss: 8.316e-05, Main Loss: 8.316e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 8.661e-05
+2026-10-18 13:34:44,730 - INFO: Epoch [33500/40000], Total Loss: 8.100e-05, Main Loss: 8.100e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 7.630e-05
+2026-10-18 13:34:45,694 - INFO: Epoch [34000/40000], Total Loss: 7.973e-05, Main Loss: 7.973e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 6.668e-05
+2026-10-18 13:34:46,671 - INFO: Epoch [34500/40000], Total Loss: 7.847e-05, Main Loss: 7.847e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 5.777e-05
+2026-10-18 13:34:47,634 - INFO: Epoch [35000/40000], Total Loss: 7.672e-05, Main Loss: 7.672e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 4.959e-05
+2026-10-18 13:34:48,595 - INFO: Epoch [35500/40000], Total Loss: 7.573e-05, Main Loss: 7.573e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 4.215e-05
+2026-10-18 13:34:49,579 - INFO: Epoch [36000/40000], Total Loss: 7.445e-05, Main Loss: 7.445e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 3.546e-05
+2026-10-18 13:34:50,596 - INFO: Epoch [36500/40000], Total Loss: 7.341e-05, Main Loss: 7.341e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.953e-05
+2026-10-18 13:34:51,610 - INFO: Epoch [37000/40000], Total Loss: 7.235e-05, Main Loss: 7.235e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.437e-05
+2026-10-18 13:34:52,610 - INFO: Epoch [37500/40000], Total Loss: 7.160e-05, Main Loss: 7.160e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 2.000e-05
+2026-10-18 13:34:53,623 - INFO: Epoch [38000/40000], Total Loss: 7.080e-05, Main Loss: 7.080e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.640e-05
+2026-10-18 13:34:54,631 - INFO: Epoch [38500/40000], Total Loss: 7.004e-05, Main Loss: 7.004e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.360e-05
+2026-10-18 13:34:55,653 - INFO: Epoch [39000/40000], Total Loss: 6.933e-05, Main Loss: 6.933e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.160e-05
+2026-10-18 13:34:56,633 - INFO: Epoch [39500/40000], Total Loss: 6.871e-05, Main Loss: 6.871e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.040e-05
+2026-10-18 13:34:57,625 - INFO: Epoch [39999/40000], Total Loss: 6.803e-05, Main Loss: 6.803e-05, Range Loss: 0.000e+00, Prox Loss: 0.000e+00, LR: 1.000e-05
+2026-10-18 13:34:57,687 - INFO: MAE: 0.0037694746, MSE: 0.0000680283,
+2026-10-18 13:34:57,688 - INFO: Model saved to experiments/norm_benchmark/training_fixed/div/e10b10/10entry.pt
+2026-10-18 13:34:57,688 - INFO: Training results saved to experiments/norm_benchmark/training_fixed/div/e10b10/10entry.json

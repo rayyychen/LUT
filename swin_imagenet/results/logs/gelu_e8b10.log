@@ -1,0 +1,127 @@
+gelu: 640/50000 top1=80.000%
+gelu: 1280/50000 top1=80.469%
+gelu: 1920/50000 top1=81.042%
+gelu: 2560/50000 top1=81.641%
+gelu: 3200/50000 top1=81.219%
+gelu: 3840/50000 top1=81.250%
+gelu: 4480/50000 top1=80.982%
+gelu: 5120/50000 top1=80.703%
+gelu: 5760/50000 top1=80.851%
+gelu: 6400/50000 top1=80.875%
+gelu: 7040/50000 top1=80.881%
+gelu: 7680/50000 top1=80.924%
+gelu: 8320/50000 top1=80.974%
+gelu: 8960/50000 top1=80.815%
+gelu: 9600/50000 top1=80.854%
+gelu: 10240/50000 top1=80.918%
+gelu: 10880/50000 top1=81.066%
+gelu: 11520/50000 top1=80.929%
+gelu: 12160/50000 top1=80.789%
+gelu: 12800/50000 top1=80.789%
+gelu: 13440/50000 top1=80.781%
+gelu: 14080/50000 top1=80.788%
+gelu: 14720/50000 top1=80.910%
+gelu: 15360/50000 top1=80.833%
+gelu: 16000/50000 top1=80.812%
+gelu: 16640/50000 top1=80.823%
+gelu: 17280/50000 top1=80.816%
+gelu: 17920/50000 top1=80.781%
+gelu: 18560/50000 top1=80.711%
+gelu: 19200/50000 top1=80.771%
+gelu: 19840/50000 top1=80.721%
+gelu: 20480/50000 top1=80.728%
+gelu: 21120/50000 top1=80.597%
+gelu: 21760/50000 top1=80.597%
+gelu: 22400/50000 top1=80.585%
+gelu: 23040/50000 top1=80.530%
+gelu: 23680/50000 top1=80.519%
+gelu: 24320/50000 top1=80.502%
+gelu: 24960/50000 top1=80.505%
+gelu: 25600/50000 top1=80.453%
+gelu: 26240/50000 top1=80.484%
+gelu: 26880/50000 top1=80.417%
+gelu: 27520/50000 top1=80.429%
+gelu: 28160/50000 top1=80.394%
+gelu: 28800/50000 top1=80.382%
+gelu: 29440/50000 top1=80.367%
+gelu: 30080/50000 top1=80.412%
+gelu: 30720/50000 top1=80.446%
+gelu: 31360/50000 top1=80.504%
+gelu: 32000/50000 top1=80.541%
+gelu: 32640/50000 top1=80.573%
+gelu: 33280/50000 top1=80.529%
+gelu: 33920/50000 top1=80.557%
+gelu: 34560/50000 top1=80.582%
+gelu: 35200/50000 top1=80.560%
+gelu: 35840/50000 top1=80.552%
+gelu: 36480/50000 top1=80.600%
+gelu: 37120/50000 top1=80.606%
+gelu: 37760/50000 top1=80.596%
+gelu: 38400/50000 top1=80.581%
+gelu: 39040/50000 top1=80.599%
+gelu: 39680/50000 top1=80.597%
+gelu: 40320/50000 top1=80.610%
+gelu: 40960/50000 top1=80.640%
+gelu: 41600/50000 top1=80.651%
+gelu: 42240/50000 top1=80.670%
+gelu: 42880/50000 top1=80.644%
+gelu: 43520/50000 top1=80.671%
+gelu: 44160/50000 top1=80.630%
+gelu: 44800/50000 top1=80.634%
+gelu: 45440/50000 top1=80.621%
+gelu: 46080/50000 top1=80.634%
+gelu: 46720/50000 top1=80.610%
+gelu: 47360/50000 top1=80.600%
+gelu: 48000/50000 top1=80.604%
+gelu: 48640/50000 top1=80.574%
+gelu: 49280/50000 top1=80.613%
+gelu: 49920/50000 top1=80.629%
+gelu: 50000/50000 top1=80.636%
+{
+  "mode": "gelu",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 80.636,
+  "top5_percent": 95.372,
+  "seconds": 369.93909016699763,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 8,
+  "bits": 10,
+  "module_replacements": 12,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/gelu/e8b10/qpwl_e8b10.json",
+      "inputs": 286003200000,
+      "outside": 13519321829
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 8,
+  "ln_bits": 10,
+  "gelu_tail": "extrapolate",
+  "arithmetic": "Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled",
+  "lut_sha256": {
+    "gelu": "6b50a568bf9f720f2083fc2ce8ad039cd6e67e8de3d1c4848a8ab328fa0a60d5"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "6624d7bd6893965ed92542ea0cd1289d33967a5bb6061ee968bad48870b43abd",
+    "ops.py": "d6b542de6a87b069940fa7f7fc78f55a50f4ff2c97b70742fa7568a3bab4f089"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 0,
+    "softmax_function_override": false
+  },
+  "gelu_raw_tail_counts": {
+    "negative": 13354677005,
+    "positive": 164644824,
+    "inputs": 286003200000
+  }
+}
