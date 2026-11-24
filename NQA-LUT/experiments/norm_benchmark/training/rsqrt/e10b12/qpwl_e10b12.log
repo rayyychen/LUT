@@ -1,0 +1,122 @@
+2026-10-18 13:44:52,618 - INFO: --- Training Interval[0]: (0.25, 0.26953125) ---
+2026-10-18 13:44:52,816 - INFO:   Interval 0, Epoch    0, Loss: 1.507e-06, LR: 1.00e-03
+2026-10-18 13:44:53,540 - INFO:   Interval 0, Epoch  500, Loss: 1.507e-06, LR: 9.75e-04
+2026-10-18 13:44:54,182 - INFO:   Interval 0, Epoch 1000, Loss: 6.826e-07, LR: 9.04e-04
+2026-10-18 13:44:54,812 - INFO:   Interval 0, Epoch 1500, Loss: 1.634e-07, LR: 7.94e-04
+2026-10-18 13:44:55,466 - INFO:   Interval 0, Epoch 2000, Loss: 1.634e-07, LR: 6.55e-04
+2026-10-18 13:44:56,163 - INFO:   Interval 0, Epoch 2500, Loss: 1.634e-07, LR: 5.00e-04
+2026-10-18 13:44:56,830 - INFO:   Interval 0, Epoch 3000, Loss: 1.634e-07, LR: 3.46e-04
+2026-10-18 13:44:56,662 - INFO:   Interval 0, Epoch 3500, Loss: 1.634e-07, LR: 2.07e-04
+2026-10-18 13:44:57,444 - INFO:   Interval 0, Epoch 4000, Loss: 1.634e-07, LR: 9.62e-05
+2026-10-18 13:44:58,197 - INFO:   Interval 0, Epoch 4500, Loss: 1.634e-07, LR: 2.54e-05
+2026-10-18 13:44:58,930 - INFO:   Interval 0, Epoch 4999, Loss: 1.634e-07, LR: 1.00e-06
+2026-10-18 13:44:58,931 - INFO: --- Training Interval[1]: (0.26953125, 0.40625) ---
+2026-10-18 13:44:58,933 - INFO:   Interval 1, Epoch    0, Loss: 4.111e-04, LR: 1.00e-03
+2026-10-18 13:44:59,643 - INFO:   Interval 1, Epoch  500, Loss: 6.776e-05, LR: 9.75e-04
+2026-10-18 13:45:00,294 - INFO:   Interval 1, Epoch 1000, Loss: 6.627e-05, LR: 9.04e-04
+2026-10-18 13:45:00,937 - INFO:   Interval 1, Epoch 1500, Loss: 6.610e-05, LR: 7.94e-04
+2026-10-18 13:45:01,592 - INFO:   Interval 1, Epoch 2000, Loss: 6.624e-05, LR: 6.55e-04
+2026-10-18 13:45:02,253 - INFO:   Interval 1, Epoch 2500, Loss: 6.624e-05, LR: 5.00e-04
+2026-10-18 13:45:02,912 - INFO:   Interval 1, Epoch 3000, Loss: 6.624e-05, LR: 3.46e-04
+2026-10-18 13:45:03,573 - INFO:   Interval 1, Epoch 3500, Loss: 6.624e-05, LR: 2.07e-04
+2026-10-18 13:45:04,209 - INFO:   Interval 1, Epoch 4000, Loss: 6.624e-05, LR: 9.62e-05
+2026-10-18 13:45:04,859 - INFO:   Interval 1, Epoch 4500, Loss: 6.624e-05, LR: 2.54e-05
+2026-10-18 13:45:05,637 - INFO:   Interval 1, Epoch 4999, Loss: 6.834e-05, LR: 1.00e-06
+2026-10-18 13:45:05,638 - INFO: --- Training Interval[2]: (0.40625, 0.5859375) ---
+2026-10-18 13:45:05,641 - INFO:   Interval 2, Epoch    0, Loss: 1.649e-04, LR: 1.00e-03
+2026-10-18 13:45:06,393 - INFO:   Interval 2, Epoch  500, Loss: 2.944e-05, LR: 9.75e-04
+2026-10-18 13:45:07,149 - INFO:   Interval 2, Epoch 1000, Loss: 2.855e-05, LR: 9.04e-04
+2026-10-18 13:45:07,863 - INFO:   Interval 2, Epoch 1500, Loss: 2.855e-05, LR: 7.94e-04
+2026-10-18 13:45:08,522 - INFO:   Interval 2, Epoch 2000, Loss: 2.855e-05, LR: 6.55e-04
+2026-10-18 13:45:09,180 - INFO:   Interval 2, Epoch 2500, Loss: 2.855e-05, LR: 5.00e-04
+2026-10-18 13:45:09,856 - INFO:   Interval 2, Epoch 3000, Loss: 2.855e-05, LR: 3.46e-04
+2026-10-18 13:45:10,552 - INFO:   Interval 2, Epoch 3500, Loss: 2.855e-05, LR: 2.07e-04
+2026-10-18 13:45:11,229 - INFO:   Interval 2, Epoch 4000, Loss: 2.855e-05, LR: 9.62e-05
+2026-10-18 13:45:11,903 - INFO:   Interval 2, Epoch 4500, Loss: 2.855e-05, LR: 2.54e-05
+2026-10-18 13:45:12,555 - INFO:   Interval 2, Epoch 4999, Loss: 2.855e-05, LR: 1.00e-06
+2026-10-18 13:45:12,556 - INFO: --- Training Interval[3]: (0.5859375, 0.833984375) ---
+2026-10-18 13:45:12,558 - INFO:   Interval 3, Epoch    0, Loss: 9.814e-05, LR: 1.00e-03
+2026-10-18 13:45:13,220 - INFO:   Interval 3, Epoch  500, Loss: 1.729e-05, LR: 9.75e-04
+2026-10-18 13:45:13,885 - INFO:   Interval 3, Epoch 1000, Loss: 1.723e-05, LR: 9.04e-04
+2026-10-18 13:45:14,533 - INFO:   Interval 3, Epoch 1500, Loss: 1.723e-05, LR: 7.94e-04
+2026-10-18 13:45:15,183 - INFO:   Interval 3, Epoch 2000, Loss: 1.787e-05, LR: 6.55e-04
+2026-10-18 13:45:15,852 - INFO:   Interval 3, Epoch 2500, Loss: 1.787e-05, LR: 5.00e-04
+2026-10-18 13:45:16,504 - INFO:   Interval 3, Epoch 3000, Loss: 1.723e-05, LR: 3.46e-04
+2026-10-18 13:45:17,137 - INFO:   Interval 3, Epoch 3500, Loss: 1.723e-05, LR: 2.07e-04
+2026-10-18 13:45:17,803 - INFO:   Interval 3, Epoch 4000, Loss: 1.723e-05, LR: 9.62e-05
+2026-10-18 13:45:18,484 - INFO:   Interval 3, Epoch 4500, Loss: 1.787e-05, LR: 2.54e-05
+2026-10-18 13:45:19,159 - INFO:   Interval 3, Epoch 4999, Loss: 1.723e-05, LR: 1.00e-06
+2026-10-18 13:45:19,160 - INFO: --- Training Interval[4]: (0.833984375, 0.953125) ---
+2026-10-18 13:45:19,161 - INFO:   Interval 4, Epoch    0, Loss: 9.495e-07, LR: 1.00e-03
+2026-10-18 13:45:19,818 - INFO:   Interval 4, Epoch  500, Loss: 7.895e-07, LR: 9.75e-04
+2026-10-18 13:45:20,488 - INFO:   Interval 4, Epoch 1000, Loss: 1.568e-06, LR: 9.04e-04
+2026-10-18 13:45:21,155 - INFO:   Interval 4, Epoch 1500, Loss: 3.480e-07, LR: 7.94e-04
+2026-10-18 13:45:21,821 - INFO:   Interval 4, Epoch 2000, Loss: 3.480e-07, LR: 6.55e-04
+2026-10-18 13:45:22,569 - INFO:   Interval 4, Epoch 2500, Loss: 3.480e-07, LR: 5.00e-04
+2026-10-18 13:45:23,319 - INFO:   Interval 4, Epoch 3000, Loss: 7.895e-07, LR: 3.46e-04
+2026-10-18 13:45:24,036 - INFO:   Interval 4, Epoch 3500, Loss: 3.480e-07, LR: 2.07e-04
+2026-10-18 13:45:24,712 - INFO:   Interval 4, Epoch 4000, Loss: 3.480e-07, LR: 9.62e-05
+2026-10-18 13:45:25,366 - INFO:   Interval 4, Epoch 4500, Loss: 3.480e-07, LR: 2.54e-05
+2026-10-18 13:45:26,022 - INFO:   Interval 4, Epoch 4999, Loss: 3.480e-07, LR: 1.00e-06
+2026-10-18 13:45:26,022 - INFO: --- Training Interval[5]: (0.953125, 1.072265625) ---
+2026-10-18 13:45:26,024 - INFO:   Interval 5, Epoch    0, Loss: 2.625e-06, LR: 1.00e-03
+2026-10-18 13:45:26,731 - INFO:   Interval 5, Epoch  500, Loss: 5.056e-07, LR: 9.75e-04
+2026-10-18 13:45:27,411 - INFO:   Interval 5, Epoch 1000, Loss: 2.932e-07, LR: 9.04e-04
+2026-10-18 13:45:28,061 - INFO:   Interval 5, Epoch 1500, Loss: 2.932e-07, LR: 7.94e-04
+2026-10-18 13:45:27,838 - INFO:   Interval 5, Epoch 2000, Loss: 5.056e-07, LR: 6.55e-04
+2026-10-18 13:45:28,489 - INFO:   Interval 5, Epoch 2500, Loss: 5.056e-07, LR: 5.00e-04
+2026-10-18 13:45:29,134 - INFO:   Interval 5, Epoch 3000, Loss: 2.932e-07, LR: 3.46e-04
+2026-10-18 13:45:29,917 - INFO:   Interval 5, Epoch 3500, Loss: 2.932e-07, LR: 2.07e-04
+2026-10-18 13:45:30,649 - INFO:   Interval 5, Epoch 4000, Loss: 2.932e-07, LR: 9.62e-05
+2026-10-18 13:45:31,385 - INFO:   Interval 5, Epoch 4500, Loss: 2.932e-07, LR: 2.54e-05
+2026-10-18 13:45:32,068 - INFO:   Interval 5, Epoch 4999, Loss: 2.932e-07, LR: 1.00e-06
+2026-10-18 13:45:32,068 - INFO: --- Training Interval[6]: (1.072265625, 1.220703125) ---
+2026-10-18 13:45:32,071 - INFO:   Interval 6, Epoch    0, Loss: 9.986e-07, LR: 1.00e-03
+2026-10-18 13:45:32,736 - INFO:   Interval 6, Epoch  500, Loss: 1.998e-07, LR: 9.75e-04
+2026-10-18 13:45:33,383 - INFO:   Interval 6, Epoch 1000, Loss: 1.998e-07, LR: 9.04e-04
+2026-10-18 13:45:34,082 - INFO:   Interval 6, Epoch 1500, Loss: 1.998e-07, LR: 7.94e-04
+2026-10-18 13:45:34,805 - INFO:   Interval 6, Epoch 2000, Loss: 1.308e-06, LR: 6.55e-04
+2026-10-18 13:45:35,460 - INFO:   Interval 6, Epoch 2500, Loss: 1.998e-07, LR: 5.00e-04
+2026-10-18 13:45:36,115 - INFO:   Interval 6, Epoch 3000, Loss: 1.308e-06, LR: 3.46e-04
+2026-10-18 13:45:36,764 - INFO:   Interval 6, Epoch 3500, Loss: 1.308e-06, LR: 2.07e-04
+2026-10-18 13:45:37,403 - INFO:   Interval 6, Epoch 4000, Loss: 1.984e-07, LR: 9.62e-05
+2026-10-18 13:45:38,054 - INFO:   Interval 6, Epoch 4500, Loss: 1.984e-07, LR: 2.54e-05
+2026-10-18 13:45:38,712 - INFO:   Interval 6, Epoch 4999, Loss: 1.277e-06, LR: 1.00e-06
+2026-10-18 13:45:38,713 - INFO: --- Training Interval[7]: (1.220703125, 1.81640625) ---
+2026-10-18 13:45:38,715 - INFO:   Interval 7, Epoch    0, Loss: 8.632e-05, LR: 1.00e-03
+2026-10-18 13:45:39,379 - INFO:   Interval 7, Epoch  500, Loss: 1.298e-05, LR: 9.75e-04
+2026-10-18 13:45:40,036 - INFO:   Interval 7, Epoch 1000, Loss: 1.461e-05, LR: 9.04e-04
+2026-10-18 13:45:40,704 - INFO:   Interval 7, Epoch 1500, Loss: 1.431e-05, LR: 7.94e-04
+2026-10-18 13:45:41,348 - INFO:   Interval 7, Epoch 2000, Loss: 1.298e-05, LR: 6.55e-04
+2026-10-18 13:45:42,009 - INFO:   Interval 7, Epoch 2500, Loss: 1.431e-05, LR: 5.00e-04
+2026-10-18 13:45:42,685 - INFO:   Interval 7, Epoch 3000, Loss: 1.461e-05, LR: 3.46e-04
+2026-10-18 13:45:43,334 - INFO:   Interval 7, Epoch 3500, Loss: 1.298e-05, LR: 2.07e-04
+2026-10-18 13:45:43,982 - INFO:   Interval 7, Epoch 4000, Loss: 1.431e-05, LR: 9.62e-05
+2026-10-18 13:45:44,640 - INFO:   Interval 7, Epoch 4500, Loss: 1.431e-05, LR: 2.54e-05
+2026-10-18 13:45:45,276 - INFO:   Interval 7, Epoch 4999, Loss: 1.298e-05, LR: 1.00e-06
+2026-10-18 13:45:45,276 - INFO: --- Training Interval[8]: (1.81640625, 2.69921875) ---
+2026-10-18 13:45:45,278 - INFO:   Interval 8, Epoch    0, Loss: 4.589e-05, LR: 1.00e-03
+2026-10-18 13:45:45,939 - INFO:   Interval 8, Epoch  500, Loss: 1.462e-05, LR: 9.75e-04
+2026-10-18 13:45:46,596 - INFO:   Interval 8, Epoch 1000, Loss: 9.124e-06, LR: 9.04e-04
+2026-10-18 13:45:47,253 - INFO:   Interval 8, Epoch 1500, Loss: 9.124e-06, LR: 7.94e-04
+2026-10-18 13:45:47,911 - INFO:   Interval 8, Epoch 2000, Loss: 9.124e-06, LR: 6.55e-04
+2026-10-18 13:45:48,589 - INFO:   Interval 8, Epoch 2500, Loss: 9.124e-06, LR: 5.00e-04
+2026-10-18 13:45:49,260 - INFO:   Interval 8, Epoch 3000, Loss: 9.124e-06, LR: 3.46e-04
+2026-10-18 13:45:49,930 - INFO:   Interval 8, Epoch 3500, Loss: 9.124e-06, LR: 2.07e-04
+2026-10-18 13:45:50,584 - INFO:   Interval 8, Epoch 4000, Loss: 8.644e-06, LR: 9.62e-05
+2026-10-18 13:45:51,252 - INFO:   Interval 8, Epoch 4500, Loss: 8.644e-06, LR: 2.54e-05
+2026-10-18 13:45:51,912 - INFO:   Interval 8, Epoch 4999, Loss: 9.124e-06, LR: 1.00e-06
+2026-10-18 13:45:51,913 - INFO: --- Training Interval[9]: (2.69921875, 4.0) ---
+2026-10-18 13:45:51,914 - INFO:   Interval 9, Epoch    0, Loss: 3.370e-05, LR: 1.00e-03
+2026-10-18 13:45:52,567 - INFO:   Interval 9, Epoch  500, Loss: 7.524e-06, LR: 9.75e-04
+2026-10-18 13:45:53,229 - INFO:   Interval 9, Epoch 1000, Loss: 6.420e-06, LR: 9.04e-04
+2026-10-18 13:45:53,890 - INFO:   Interval 9, Epoch 1500, Loss: 7.524e-06, LR: 7.94e-04
+2026-10-18 13:45:54,548 - INFO:   Interval 9, Epoch 2000, Loss: 6.195e-06, LR: 6.55e-04
+2026-10-18 13:45:55,210 - INFO:   Interval 9, Epoch 2500, Loss: 6.420e-06, LR: 5.00e-04
+2026-10-18 13:45:55,876 - INFO:   Interval 9, Epoch 3000, Loss: 6.420e-06, LR: 3.46e-04
+2026-10-18 13:45:56,525 - INFO:   Interval 9, Epoch 3500, Loss: 6.420e-06, LR: 2.07e-04
+2026-10-18 13:45:57,197 - INFO:   Interval 9, Epoch 4000, Loss: 6.195e-06, LR: 9.62e-05
+2026-10-18 13:45:57,858 - INFO:   Interval 9, Epoch 4500, Loss: 6.420e-06, LR: 2.54e-05
+2026-10-18 13:45:58,533 - INFO:   Interval 9, Epoch 4999, Loss: 6.195e-06, LR: 1.00e-06
+2026-10-18 13:45:59,390 - INFO: Final MAE: 2.527e-03, MSE: 1.082e-05
+2026-10-18 13:45:59,391 - INFO: Deployable parameters saved to: experiments/norm_benchmark/training_fixed/rsqrt/e10b12/qpwl_e10b12.json

@@ -1,0 +1,17 @@
+func_name: sigmoid
+criterion_name: mae
+num_entries: 10
+x_range:
+- -8.0
+- 8.0
+train: true
+train_epochs: 40000
+train_lr: 0.001
+weight_decay: 0.0001
+prox_weight: 0.1
+range_weight: 0.1
+qat: true
+bits: 10
+qat_epochs: 5000
+qat_lr: 0.001
+output_dir: experiments/table_retrain/training/table1/sigmoid

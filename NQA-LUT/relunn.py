@@ -22,9 +22,9 @@ class ReluNN(nn.Module):
             nn.ReLU(),
             nn.Linear(self.num_entries - 1, 1, bias=True)
         )
-        self.pwl_p = None
-        self.pwl_k = None
-        self.pwl_b = None
+        self.register_buffer('pwl_p', None, persistent=False)
+        self.register_buffer('pwl_k', None, persistent=False)
+        self.register_buffer('pwl_b', None, persistent=False)
         self.init_weight()
 
     def load_state_dict(self, state_dict, strict=True, assign=False):
@@ -108,8 +108,8 @@ class ReluNN(nn.Module):
         pwl_ti.append(ti.item())
 
         self.pwl_p = breakpoints
-        self.pwl_k = torch.tensor(pwl_si)
-        self.pwl_b = torch.tensor(pwl_ti) + self.layer[2].bias
+        self.pwl_k = breakpoints.new_tensor(pwl_si)
+        self.pwl_b = breakpoints.new_tensor(pwl_ti) + self.layer[2].bias
 
     def pwl_forward(self, x):
         interval_indices = torch.searchsorted(self.pwl_p, x, right=False)
@@ -130,8 +130,11 @@ class ReluNN(nn.Module):
         return mae, mse
 
     def train_model(self, total_epochs=20000, warmup_epochs=1000,
-                    base_lr=1e-3, weight_decay=1e-4, range_weight=0.1, prox_weight=0.0):
-        save_name = f'log/{self.func_name}/{self.num_entries}entry'
+                    base_lr=1e-3, weight_decay=1e-4, range_weight=0.1, prox_weight=0.0,
+                    output_dir=None):
+        if output_dir is None:
+            output_dir = f'log/{self.func_name}'
+        save_name = f'{output_dir}/{self.num_entries}entry'
         logger = setup_logging(f'{save_name}.log')
         device = next(self.parameters()).device
         x = torch.linspace(self.x_range[0], self.x_range[1], 1000).unsqueeze(1).to(device)
@@ -159,6 +162,7 @@ class ReluNN(nn.Module):
 
         best_loss = float('inf')
         best_state_dict = None
+        best_epoch = None
 
         self.train()
         for epoch in range(total_epochs):
@@ -167,15 +171,17 @@ class ReluNN(nn.Module):
             range_loss = range_weight * self.range_loss()
             prox_loss = prox_weight * self.proximity_loss()
             total_loss = main_loss + range_loss + prox_loss
+            if total_loss.item() < best_loss:
+                best_loss = total_loss.item()
+                best_epoch = epoch
+                # Preserve the exact weights that produced this loss, before step().
+                best_state_dict = {key: value.detach().clone()
+                                   for key, value in self.state_dict().items()}
             optimizer.zero_grad()
             total_loss.backward()
             optimizer.step()
 
             scheduler.step()
-            if total_loss.item() < best_loss:
-                best_loss = total_loss.item()
-                best_state_dict = self.state_dict().copy()
-
             if epoch % 500 == 0 or epoch == total_epochs - 1:
                 current_lr = optimizer.param_groups[0]['lr']
                 log_msg = (f'Epoch [{epoch}/{total_epochs}], '
@@ -194,6 +200,8 @@ class ReluNN(nn.Module):
         torch.save(best_state_dict, f"{save_name}.pt")
         train_results = {
             "config": train_config,
+            "best_epoch": best_epoch,
+            "best_total_loss": best_loss,
             "mae": mae,
             "mse": mse,
             "lookup_table": {
@@ -208,7 +216,7 @@ class ReluNN(nn.Module):
         logger.info(f"MAE: {mae:.10f}, MSE: {mse:.10f},")
         logger.info(f"Model saved to {save_name}.pt")
         logger.info(f"Training results saved to {save_name}.json")
-        self.visual()
+        self.visual(save_path=f'{save_name}.png')
 
         return best_loss
 
@@ -276,4 +284,3 @@ class ReluNN(nn.Module):
         plt.tight_layout()
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
         # plt.show()
-

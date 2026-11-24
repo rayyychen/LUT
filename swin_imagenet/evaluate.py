@@ -1,0 +1,161 @@
+"""Evaluate torchvision Swin-T with individual or combined integer LUT cores."""
+import argparse
+from contextlib import contextmanager
+import csv
+import hashlib
+import json
+from pathlib import Path
+import time
+
+import torch
+from torch.utils.data import DataLoader
+from torchvision import datasets, models
+import torch.nn.functional as F
+
+from ops import ApproxGELU, ApproxLayerNorm, replace_modules
+
+
+@contextmanager
+def use_softmax(replacement):
+    original = F.softmax
+    if replacement is not None:
+        F.softmax = replacement
+    try:
+        yield
+    finally:
+        F.softmax = original
+
+
+class HuggingFaceImages(torch.utils.data.Dataset):
+    def __init__(self, dataset, transform):
+        self.dataset = dataset
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.dataset)
+
+    def __getitem__(self, index):
+        row = self.dataset[index]
+        return self.transform(row['image'].convert('RGB')), int(row['label'])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--data', type=Path, help='ImageNet val directory arranged as 1000 synset folders')
+    source.add_argument('--huggingface', action='store_true', help='Load ILSVRC/imagenet-1k validation through datasets')
+    parser.add_argument('--mode', choices=['baseline', 'gelu', 'softmax', 'layernorm', 'gelu_softmax', 'all'], required=True)
+    parser.add_argument('--entries', type=int, choices=[8, 10, 12, 16], default=8)
+    parser.add_argument('--bits', type=int, choices=[8, 10, 12], default=8)
+    parser.add_argument('--ln-entries', type=int, choices=[8, 10, 12, 16], help='Independent rsqrt entries; defaults to --entries')
+    parser.add_argument('--ln-bits', type=int, choices=[8, 10, 12], help='Independent rsqrt bits; defaults to --bits')
+    parser.add_argument('--gelu-tail', choices=['extrapolate', 'asymptotic'], default='extrapolate')
+    parser.add_argument('--save-predictions', action='store_true', help='Save ordered top-5 predictions beside output JSON')
+    parser.add_argument('--batch-size', type=int, default=32)
+    parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
+    parser.add_argument('--max-images', type=int, help='Smoke test only: first N validation images')
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    if args.batch_size < 1 or args.workers < 0 or (args.max_images is not None and args.max_images < 1):
+        parser.error('batch size and max images must be positive; workers must be nonnegative')
+    if args.gelu_tail != 'extrapolate' and args.mode not in ('gelu', 'gelu_softmax', 'all'):
+        parser.error('--gelu-tail requires a mode containing GELU')
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    weights = models.Swin_T_Weights.IMAGENET1K_V1
+    dataset_fingerprint = None
+    if args.huggingface:
+        from datasets import load_dataset
+        hf_data = load_dataset(
+            'ILSVRC/imagenet-1k',
+            data_files={'validation': 'data/validation-*.parquet'},
+            split='validation',
+            verification_mode='no_checks',
+        )
+        if len(hf_data.features['label'].names) != 1000:
+            raise ValueError('Expected 1000 ImageNet classes')
+        if len(hf_data) != 50000:
+            raise ValueError(f'Expected 50000 ImageNet validation images, got {len(hf_data)}')
+        dataset = HuggingFaceImages(hf_data, weights.transforms())
+        data_description = 'huggingface:ILSVRC/imagenet-1k:validation'
+        dataset_fingerprint = hf_data._fingerprint
+    else:
+        dataset = datasets.ImageFolder(args.data, transform=weights.transforms())
+        if len(dataset.classes) != 1000 or any(len(s) != 9 or not s.startswith('n') or not s[1:].isdigit() for s in dataset.classes):
+            raise ValueError('Expected 1000 ImageNet synset directories under --data; arbitrary class subsets give incorrect labels')
+        data_description = str(args.data.resolve())
+        dataset_fingerprint = hashlib.sha256(json.dumps([
+            (str(Path(p).relative_to(args.data)), label, Path(p).stat().st_size, Path(p).stat().st_mtime_ns)
+            for p, label in dataset.samples
+        ]).encode()).hexdigest()
+    if args.max_images:
+        dataset = torch.utils.data.Subset(dataset, range(min(args.max_images, len(dataset))))
+    loader = DataLoader(dataset, batch_size=args.batch_size, num_workers=args.workers, pin_memory=args.device.startswith('cuda'))
+    model = models.swin_t(weights=weights).to(args.device).eval()
+    luts, softmax, replacements = replace_modules(
+        model, args.mode, args.entries, args.bits, ln_entries=args.ln_entries,
+        ln_bits=args.ln_bits, gelu_tail=args.gelu_tail)
+    correct1 = correct5 = total = 0
+    prediction_rows = []
+    start = time.perf_counter()
+    with torch.inference_mode(), use_softmax(softmax):
+        for images, labels in loader:
+            images, labels = images.to(args.device), labels.to(args.device)
+            output = model(images)
+            if not torch.isfinite(output).all():
+                raise RuntimeError('Non-finite model output')
+            top = output.topk(5, dim=1).indices
+            if args.save_predictions:
+                prediction_rows.extend((total + i, label, *pred) for i, (label, pred) in
+                                       enumerate(zip(labels.cpu().tolist(), top.cpu().tolist())))
+            correct1 += (top[:, 0] == labels).sum().item()
+            correct5 += (top == labels[:, None]).any(dim=1).sum().item()
+            total += labels.numel()
+            if total % (args.batch_size * 20) == 0 or total == len(dataset):
+                print(f'{args.mode}: {total}/{len(dataset)} top1={100*correct1/total:.3f}%', flush=True)
+    if softmax is not None and softmax.total.item() == 0:
+        raise RuntimeError('Softmax replacement was not called')
+    stats = {name: {'path': str(lut.path), 'inputs': lut.count.item(), 'outside': lut.outside.item()} for name, lut in luts.items()}
+    result = {'mode': args.mode, 'model': 'torchvision swin_t IMAGENET1K_V1', 'weights_url': weights.url,
+              'data': data_description, 'image_count': total, 'subset_first_n': args.max_images,
+              'top1_percent': 100*correct1/total, 'top5_percent': 100*correct5/total,
+              'seconds': time.perf_counter()-start, 'batch_size': args.batch_size, 'device': str(args.device),
+              'torch': torch.__version__, 'entries': args.entries, 'bits': args.bits,
+              'module_replacements': replacements, 'lut_stats': stats}
+    result.update(dataset_fingerprint=dataset_fingerprint, preprocessing=repr(weights.transforms()),
+                  ln_entries=args.ln_entries if args.ln_entries is not None else args.entries,
+                  ln_bits=args.ln_bits if args.ln_bits is not None else args.bits,
+                  gelu_tail=args.gelu_tail, arithmetic='Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled',
+                  lut_sha256={name: hashlib.sha256(lut.path.read_bytes()).hexdigest() for name, lut in luts.items()})
+    import torchvision
+    result['torchvision'] = torchvision.__version__
+    result['source_sha256'] = {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                               for name in ('evaluate.py', 'ops.py')}
+    result['replacement_counts'] = {
+        'gelu': sum(isinstance(m, ApproxGELU) for m in model.modules()),
+        'layernorm': sum(isinstance(m, ApproxLayerNorm) for m in model.modules()),
+        'softmax_function_override': softmax is not None}
+    if 'gelu' in luts:
+        result['gelu_raw_tail_counts'] = {
+            'negative': sum(m.negative_tail.item() for m in model.modules() if isinstance(m, ApproxGELU)),
+            'positive': sum(m.positive_tail.item() for m in model.modules() if isinstance(m, ApproxGELU)),
+            'inputs': luts['gelu'].count.item()}
+    if softmax is not None:
+        result['softmax_tail_count'] = softmax.tail.item()
+        result['softmax_input_count'] = softmax.total.item()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    if args.save_predictions:
+        prediction_path = args.output.with_suffix('.predictions.csv')
+        with prediction_path.open('w', newline='') as f:
+            writer = csv.writer(f)
+            writer.writerow(['index', 'label', 'top1', 'top2', 'top3', 'top4', 'top5'])
+            writer.writerows(prediction_rows)
+        result['predictions_file'] = prediction_path.name
+        result['predictions_sha256'] = hashlib.sha256(prediction_path.read_bytes()).hexdigest()
+    args.output.write_text(json.dumps(result, indent=2) + '\n')
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == '__main__':
+    main()

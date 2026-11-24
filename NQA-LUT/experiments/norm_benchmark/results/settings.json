@@ -1,0 +1,990 @@
+{
+  "bits": [
+    8,
+    10,
+    12
+  ],
+  "entries": [
+    8,
+    10,
+    12,
+    16
+  ],
+  "prepare_only": false,
+  "eval_only": true,
+  "rows": 64,
+  "data_seed": 43,
+  "epsilon": 1e-05,
+  "output": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/results",
+  "config_dir": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/configs",
+  "torch_version": "2.13.0+cu130",
+  "input_dtype": "float32",
+  "reference_dtype": "float64",
+  "scaling": "GQA ranges with DIV third shift corrected to 9; dynamic amplification below IR",
+  "out_of_range": "reject input outside IR after scaling; no extrapolation",
+  "exp_policy": "below -8 -> zero; in-range negative approximation -> zero",
+  "layernorm_affine": "gamma=1, beta=0",
+  "dataset": "synthetic",
+  "training_configs": {
+    "experiments/norm_benchmark/configs/gelu/e8b8.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/table_retrain/training/table2_e8/gelu"
+    },
+    "experiments/norm_benchmark/configs/gelu/e8b10.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e8b10"
+    },
+    "experiments/norm_benchmark/configs/gelu/e8b12.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e8b12"
+    },
+    "experiments/norm_benchmark/configs/gelu/e10b8.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e10b8"
+    },
+    "experiments/norm_benchmark/configs/gelu/e10b10.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e10b10"
+    },
+    "experiments/norm_benchmark/configs/gelu/e10b12.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e10b12"
+    },
+    "experiments/norm_benchmark/configs/gelu/e12b8.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e12b8"
+    },
+    "experiments/norm_benchmark/configs/gelu/e12b10.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e12b10"
+    },
+    "experiments/norm_benchmark/configs/gelu/e12b12.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e12b12"
+    },
+    "experiments/norm_benchmark/configs/gelu/e16b8.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/table_retrain/training/table2_e16/gelu"
+    },
+    "experiments/norm_benchmark/configs/gelu/e16b10.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e16b10"
+    },
+    "experiments/norm_benchmark/configs/gelu/e16b12.yaml": {
+      "func_name": "gelu",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        -4.0,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/gelu/e16b12"
+    },
+    "experiments/norm_benchmark/configs/exp/e8b8.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e8b8"
+    },
+    "experiments/norm_benchmark/configs/exp/e8b10.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e8b10"
+    },
+    "experiments/norm_benchmark/configs/exp/e8b12.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e8b12"
+    },
+    "experiments/norm_benchmark/configs/exp/e10b8.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e10b8"
+    },
+    "experiments/norm_benchmark/configs/exp/e10b10.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e10b10"
+    },
+    "experiments/norm_benchmark/configs/exp/e10b12.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e10b12"
+    },
+    "experiments/norm_benchmark/configs/exp/e12b8.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e12b8"
+    },
+    "experiments/norm_benchmark/configs/exp/e12b10.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e12b10"
+    },
+    "experiments/norm_benchmark/configs/exp/e12b12.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e12b12"
+    },
+    "experiments/norm_benchmark/configs/exp/e16b8.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e16b8"
+    },
+    "experiments/norm_benchmark/configs/exp/e16b10.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e16b10"
+    },
+    "experiments/norm_benchmark/configs/exp/e16b12.yaml": {
+      "func_name": "exp",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        -8.0,
+        0.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/exp/e16b12"
+    },
+    "experiments/norm_benchmark/configs/div/e8b8.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e8b8"
+    },
+    "experiments/norm_benchmark/configs/div/e8b10.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e8b10"
+    },
+    "experiments/norm_benchmark/configs/div/e8b12.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e8b12"
+    },
+    "experiments/norm_benchmark/configs/div/e10b8.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e10b8"
+    },
+    "experiments/norm_benchmark/configs/div/e10b10.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e10b10"
+    },
+    "experiments/norm_benchmark/configs/div/e10b12.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e10b12"
+    },
+    "experiments/norm_benchmark/configs/div/e12b8.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e12b8"
+    },
+    "experiments/norm_benchmark/configs/div/e12b10.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e12b10"
+    },
+    "experiments/norm_benchmark/configs/div/e12b12.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e12b12"
+    },
+    "experiments/norm_benchmark/configs/div/e16b8.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e16b8"
+    },
+    "experiments/norm_benchmark/configs/div/e16b10.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e16b10"
+    },
+    "experiments/norm_benchmark/configs/div/e16b12.yaml": {
+      "func_name": "div",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        0.5,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/div/e16b12"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e8b8.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e8b8"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e8b10.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e8b10"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e8b12.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 8,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e8b12"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e10b8.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e10b8"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e10b10.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e10b10"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e10b12.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 10,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e10b12"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e12b8.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e12b8"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e12b10.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e12b10"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e12b12.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 12,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e12b12"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e16b8.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 8,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e16b8"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e16b10.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 10,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e16b10"
+    },
+    "experiments/norm_benchmark/configs/rsqrt/e16b12.yaml": {
+      "func_name": "rsqrt",
+      "criterion_name": "mse",
+      "num_entries": 16,
+      "x_range": [
+        0.25,
+        4.0
+      ],
+      "train": true,
+      "train_epochs": 40000,
+      "train_lr": 0.001,
+      "weight_decay": 0.0001,
+      "range_weight": 0.1,
+      "prox_weight": 0.1,
+      "qat": true,
+      "bits": 12,
+      "qat_epochs": 5000,
+      "qat_lr": 0.001,
+      "output_dir": "experiments/norm_benchmark/training/rsqrt/e16b12"
+    }
+  }
+}
