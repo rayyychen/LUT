@@ -12,7 +12,39 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, models
 import torch.nn.functional as F
 
-from ops import ApproxGELU, ApproxLayerNorm, replace_modules
+from ops import MODE_PRIMITIVES, ApproxGELU, ApproxLayerNorm, IntegerPWL, lut_config, replace_modules
+
+HERE = Path(__file__).resolve().parent
+
+
+def current_sources():
+    return {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in ('evaluate.py', 'ops.py')}
+
+
+def expected_luts(args):
+    return {name: hashlib.sha256(IntegerPWL(name, *lut_config(name, args.entries, args.bits, args.ln_entries,
+                                                              args.ln_bits)).path.read_bytes()).hexdigest()
+            for name in MODE_PRIMITIVES[args.mode]}
+
+
+def check_existing(args):
+    """Validate an existing output for reuse; refuse stale or mismatched results."""
+    result = json.loads(args.output.read_text())
+    expected = {'mode': args.mode, 'entries': args.entries, 'bits': args.bits,
+                'ln_entries': args.ln_entries if args.ln_entries is not None else args.entries,
+                'ln_bits': args.ln_bits if args.ln_bits is not None else args.bits,
+                'batch_size': args.batch_size, 'subset_first_n': args.max_images,
+                'source_sha256': current_sources(), 'lut_sha256': expected_luts(args)}
+    stale = [key for key, value in expected.items() if result.get(key) != value]
+    if args.save_predictions:
+        if 'predictions_file' not in result:
+            stale.append('predictions_file')
+        else:
+            from compare_predictions import load_run
+            load_run(args.output)
+    if stale:
+        raise ValueError(f'Existing result does not match current code/settings ({", ".join(stale)}): '
+                         f'{args.output}; delete it to rerun')
 
 
 @contextmanager
@@ -49,18 +81,20 @@ def main():
     parser.add_argument('--bits', type=int, choices=[8, 10, 12], default=8)
     parser.add_argument('--ln-entries', type=int, choices=[8, 10, 12, 16], help='Independent rsqrt entries; defaults to --entries')
     parser.add_argument('--ln-bits', type=int, choices=[8, 10, 12], help='Independent rsqrt bits; defaults to --bits')
-    parser.add_argument('--gelu-tail', choices=['extrapolate', 'asymptotic'], default='extrapolate')
     parser.add_argument('--save-predictions', action='store_true', help='Save ordered top-5 predictions beside output JSON')
     parser.add_argument('--batch-size', type=int, default=32)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     parser.add_argument('--max-images', type=int, help='Smoke test only: first N validation images')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--reuse', action='store_true', help='Skip inference if a validated matching output exists')
     args = parser.parse_args()
     if args.batch_size < 1 or args.workers < 0 or (args.max_images is not None and args.max_images < 1):
         parser.error('batch size and max images must be positive; workers must be nonnegative')
-    if args.gelu_tail != 'extrapolate' and args.mode not in ('gelu', 'gelu_softmax', 'all'):
-        parser.error('--gelu-tail requires a mode containing GELU')
+    if args.reuse and args.output.exists():
+        check_existing(args)
+        print(f'Reusing validated {args.output}', flush=True)
+        return
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     weights = models.Swin_T_Weights.IMAGENET1K_V1
@@ -95,7 +129,7 @@ def main():
     model = models.swin_t(weights=weights).to(args.device).eval()
     luts, softmax, replacements = replace_modules(
         model, args.mode, args.entries, args.bits, ln_entries=args.ln_entries,
-        ln_bits=args.ln_bits, gelu_tail=args.gelu_tail)
+        ln_bits=args.ln_bits)
     correct1 = correct5 = total = 0
     prediction_rows = []
     start = time.perf_counter()
@@ -126,12 +160,11 @@ def main():
     result.update(dataset_fingerprint=dataset_fingerprint, preprocessing=repr(weights.transforms()),
                   ln_entries=args.ln_entries if args.ln_entries is not None else args.entries,
                   ln_bits=args.ln_bits if args.ln_bits is not None else args.bits,
-                  gelu_tail=args.gelu_tail, arithmetic='Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled',
+                  gelu_policy='LUT on [-4,4]; 0 below, identity above', arithmetic='Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled',
                   lut_sha256={name: hashlib.sha256(lut.path.read_bytes()).hexdigest() for name, lut in luts.items()})
     import torchvision
     result['torchvision'] = torchvision.__version__
-    result['source_sha256'] = {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                               for name in ('evaluate.py', 'ops.py')}
+    result['source_sha256'] = current_sources()
     result['replacement_counts'] = {
         'gelu': sum(isinstance(m, ApproxGELU) for m in model.modules()),
         'layernorm': sum(isinstance(m, ApproxLayerNorm) for m in model.modules()),

@@ -1,82 +1,82 @@
-gelu: 640/50000 top1=80.156%
-gelu: 1280/50000 top1=80.547%
-gelu: 1920/50000 top1=81.042%
-gelu: 2560/50000 top1=81.680%
-gelu: 3200/50000 top1=81.250%
-gelu: 3840/50000 top1=81.276%
-gelu: 4480/50000 top1=81.027%
-gelu: 5120/50000 top1=80.762%
-gelu: 5760/50000 top1=80.903%
-gelu: 6400/50000 top1=80.906%
-gelu: 7040/50000 top1=80.909%
-gelu: 7680/50000 top1=80.951%
-gelu: 8320/50000 top1=80.998%
-gelu: 8960/50000 top1=80.837%
-gelu: 9600/50000 top1=80.875%
-gelu: 10240/50000 top1=80.938%
-gelu: 10880/50000 top1=81.085%
-gelu: 11520/50000 top1=80.946%
-gelu: 12160/50000 top1=80.814%
-gelu: 12800/50000 top1=80.812%
-gelu: 13440/50000 top1=80.804%
-gelu: 14080/50000 top1=80.810%
-gelu: 14720/50000 top1=80.931%
-gelu: 15360/50000 top1=80.859%
-gelu: 16000/50000 top1=80.838%
-gelu: 16640/50000 top1=80.847%
-gelu: 17280/50000 top1=80.839%
-gelu: 17920/50000 top1=80.804%
-gelu: 18560/50000 top1=80.738%
-gelu: 19200/50000 top1=80.792%
-gelu: 19840/50000 top1=80.741%
-gelu: 20480/50000 top1=80.747%
-gelu: 21120/50000 top1=80.616%
-gelu: 21760/50000 top1=80.616%
-gelu: 22400/50000 top1=80.607%
-gelu: 23040/50000 top1=80.551%
-gelu: 23680/50000 top1=80.536%
-gelu: 24320/50000 top1=80.514%
-gelu: 24960/50000 top1=80.513%
-gelu: 25600/50000 top1=80.461%
-gelu: 26240/50000 top1=80.495%
-gelu: 26880/50000 top1=80.424%
-gelu: 27520/50000 top1=80.447%
-gelu: 28160/50000 top1=80.412%
-gelu: 28800/50000 top1=80.399%
-gelu: 29440/50000 top1=80.384%
-gelu: 30080/50000 top1=80.432%
-gelu: 30720/50000 top1=80.465%
-gelu: 31360/50000 top1=80.520%
-gelu: 32000/50000 top1=80.562%
-gelu: 32640/50000 top1=80.594%
-gelu: 33280/50000 top1=80.550%
-gelu: 33920/50000 top1=80.578%
-gelu: 34560/50000 top1=80.599%
-gelu: 35200/50000 top1=80.577%
-gelu: 35840/50000 top1=80.566%
-gelu: 36480/50000 top1=80.617%
-gelu: 37120/50000 top1=80.625%
-gelu: 37760/50000 top1=80.614%
-gelu: 38400/50000 top1=80.602%
-gelu: 39040/50000 top1=80.620%
-gelu: 39680/50000 top1=80.617%
-gelu: 40320/50000 top1=80.632%
-gelu: 40960/50000 top1=80.664%
-gelu: 41600/50000 top1=80.675%
-gelu: 42240/50000 top1=80.694%
-gelu: 42880/50000 top1=80.667%
-gelu: 43520/50000 top1=80.696%
-gelu: 44160/50000 top1=80.654%
-gelu: 44800/50000 top1=80.658%
-gelu: 45440/50000 top1=80.645%
-gelu: 46080/50000 top1=80.658%
-gelu: 46720/50000 top1=80.634%
-gelu: 47360/50000 top1=80.623%
-gelu: 48000/50000 top1=80.631%
-gelu: 48640/50000 top1=80.600%
-gelu: 49280/50000 top1=80.639%
-gelu: 49920/50000 top1=80.657%
-gelu: 50000/50000 top1=80.664%
+gelu: 640/50000 top1=81.094%
+gelu: 1280/50000 top1=81.875%
+gelu: 1920/50000 top1=81.927%
+gelu: 2560/50000 top1=82.422%
+gelu: 3200/50000 top1=82.062%
+gelu: 3840/50000 top1=82.083%
+gelu: 4480/50000 top1=81.920%
+gelu: 5120/50000 top1=81.602%
+gelu: 5760/50000 top1=81.753%
+gelu: 6400/50000 top1=81.750%
+gelu: 7040/50000 top1=81.875%
+gelu: 7680/50000 top1=81.875%
+gelu: 8320/50000 top1=81.947%
+gelu: 8960/50000 top1=81.819%
+gelu: 9600/50000 top1=81.812%
+gelu: 10240/50000 top1=81.855%
+gelu: 10880/50000 top1=81.967%
+gelu: 11520/50000 top1=81.797%
+gelu: 12160/50000 top1=81.686%
+gelu: 12800/50000 top1=81.688%
+gelu: 13440/50000 top1=81.667%
+gelu: 14080/50000 top1=81.719%
+gelu: 14720/50000 top1=81.834%
+gelu: 15360/50000 top1=81.751%
+gelu: 16000/50000 top1=81.675%
+gelu: 16640/50000 top1=81.695%
+gelu: 17280/50000 top1=81.701%
+gelu: 17920/50000 top1=81.663%
+gelu: 18560/50000 top1=81.616%
+gelu: 19200/50000 top1=81.714%
+gelu: 19840/50000 top1=81.648%
+gelu: 20480/50000 top1=81.650%
+gelu: 21120/50000 top1=81.534%
+gelu: 21760/50000 top1=81.572%
+gelu: 22400/50000 top1=81.562%
+gelu: 23040/50000 top1=81.480%
+gelu: 23680/50000 top1=81.453%
+gelu: 24320/50000 top1=81.431%
+gelu: 24960/50000 top1=81.418%
+gelu: 25600/50000 top1=81.340%
+gelu: 26240/50000 top1=81.345%
+gelu: 26880/50000 top1=81.261%
+gelu: 27520/50000 top1=81.275%
+gelu: 28160/50000 top1=81.232%
+gelu: 28800/50000 top1=81.226%
+gelu: 29440/50000 top1=81.213%
+gelu: 30080/50000 top1=81.247%
+gelu: 30720/50000 top1=81.286%
+gelu: 31360/50000 top1=81.342%
+gelu: 32000/50000 top1=81.391%
+gelu: 32640/50000 top1=81.415%
+gelu: 33280/50000 top1=81.367%
+gelu: 33920/50000 top1=81.386%
+gelu: 34560/50000 top1=81.418%
+gelu: 35200/50000 top1=81.409%
+gelu: 35840/50000 top1=81.412%
+gelu: 36480/50000 top1=81.467%
+gelu: 37120/50000 top1=81.463%
+gelu: 37760/50000 top1=81.462%
+gelu: 38400/50000 top1=81.435%
+gelu: 39040/50000 top1=81.463%
+gelu: 39680/50000 top1=81.459%
+gelu: 40320/50000 top1=81.461%
+gelu: 40960/50000 top1=81.482%
+gelu: 41600/50000 top1=81.481%
+gelu: 42240/50000 top1=81.506%
+gelu: 42880/50000 top1=81.486%
+gelu: 43520/50000 top1=81.500%
+gelu: 44160/50000 top1=81.461%
+gelu: 44800/50000 top1=81.460%
+gelu: 45440/50000 top1=81.448%
+gelu: 46080/50000 top1=81.454%
+gelu: 46720/50000 top1=81.417%
+gelu: 47360/50000 top1=81.389%
+gelu: 48000/50000 top1=81.396%
+gelu: 48640/50000 top1=81.353%
+gelu: 49280/50000 top1=81.384%
+gelu: 49920/50000 top1=81.406%
+gelu: 50000/50000 top1=81.414%
 {
   "mode": "gelu",
   "model": "torchvision swin_t IMAGENET1K_V1",
@@ -84,9 +84,9 @@ gelu: 50000/50000 top1=80.664%
   "data": "huggingface:ILSVRC/imagenet-1k:validation",
   "image_count": 50000,
   "subset_first_n": null,
-  "top1_percent": 80.664,
-  "top5_percent": 95.37,
-  "seconds": 355.0375138100062,
+  "top1_percent": 81.414,
+  "top5_percent": 95.762,
+  "seconds": 383.2590443440131,
   "batch_size": 32,
   "device": "cuda",
   "torch": "2.13.0+cu130",
@@ -97,22 +97,22 @@ gelu: 50000/50000 top1=80.664%
     "gelu": {
       "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/gelu/e8b12/qpwl_e8b12.json",
       "inputs": 286003200000,
-      "outside": 13500215604
+      "outside": 0
     }
   },
   "dataset_fingerprint": "d1902e23cb920855",
   "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
   "ln_entries": 8,
   "ln_bits": 12,
-  "gelu_tail": "extrapolate",
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
   "arithmetic": "Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled",
   "lut_sha256": {
     "gelu": "84d3c856bc9c83d1b262f4e65068f3375e9b9cf8ed6361c9e68254dc2ba98bcc"
   },
   "torchvision": "0.28.0+cu130",
   "source_sha256": {
-    "evaluate.py": "6624d7bd6893965ed92542ea0cd1289d33967a5bb6061ee968bad48870b43abd",
-    "ops.py": "d6b542de6a87b069940fa7f7fc78f55a50f4ff2c97b70742fa7568a3bab4f089"
+    "evaluate.py": "e4f187ce1c395d1f1de6dcb8d9dcf17e9e33cbf59e1f6f3a68201c2f7f351af6",
+    "ops.py": "1904f283bbf08b7628230899ae796b4042db234015a21cba999a23f4b2256a57"
   },
   "replacement_counts": {
     "gelu": 12,
@@ -120,8 +120,8 @@ gelu: 50000/50000 top1=80.664%
     "softmax_function_override": false
   },
   "gelu_raw_tail_counts": {
-    "negative": 13335572777,
-    "positive": 164642827,
+    "negative": 11737397726,
+    "positive": 164208293,
     "inputs": 286003200000
   }
 }

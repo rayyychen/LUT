@@ -1,0 +1,64 @@
+{
+  "mode": "gelu_softmax",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.428,
+  "top5_percent": 95.776,
+  "seconds": 1103.049072490976,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 10,
+  "bits": 8,
+  "module_replacements": 12,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/gelu/e10b8/qpwl_e10b8.json",
+      "inputs": 286003200000,
+      "outside": 0
+    },
+    "exp": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/exp/e10b8/qpwl_e10b8.json",
+      "inputs": 109485600000,
+      "outside": 0
+    },
+    "div": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/div/e10b8/qpwl_e10b8.json",
+      "inputs": 2234400000,
+      "outside": 0
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 8,
+  "ln_bits": 8,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled",
+  "lut_sha256": {
+    "gelu": "1f97f7ce44c6b3fa154830af40743dcd5ad70ee57aa4b665cb56ec1b0fe8b3c0",
+    "exp": "1474abc9f2364d35a9bbd0fb8add32817711d443fdfd1fdd0c6e23f8674d5773",
+    "div": "451b9990e5349a7aef35c1266ef8053e559f0c44296f0a36fc3b24fc9824eff3"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "e4f187ce1c395d1f1de6dcb8d9dcf17e9e33cbf59e1f6f3a68201c2f7f351af6",
+    "ops.py": "1904f283bbf08b7628230899ae796b4042db234015a21cba999a23f4b2256a57"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 0,
+    "softmax_function_override": true
+  },
+  "gelu_raw_tail_counts": {
+    "negative": 11721302834,
+    "positive": 164277246,
+    "inputs": 286003200000
+  },
+  "softmax_tail_count": 22299014746,
+  "softmax_input_count": 109485600000,
+  "predictions_file": "gelu_softmax_e10b8.predictions.csv",
+  "predictions_sha256": "cc2d1962046de472405d0cd1e51e357aded736745a2549d9067fa1319545e376"
+}

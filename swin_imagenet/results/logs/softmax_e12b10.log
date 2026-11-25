@@ -1,0 +1,130 @@
+softmax: 640/50000 top1=80.625%
+softmax: 1280/50000 top1=81.641%
+softmax: 1920/50000 top1=81.667%
+softmax: 2560/50000 top1=82.266%
+softmax: 3200/50000 top1=81.969%
+softmax: 3840/50000 top1=82.057%
+softmax: 4480/50000 top1=81.897%
+softmax: 5120/50000 top1=81.582%
+softmax: 5760/50000 top1=81.736%
+softmax: 6400/50000 top1=81.734%
+softmax: 7040/50000 top1=81.861%
+softmax: 7680/50000 top1=81.849%
+softmax: 8320/50000 top1=81.947%
+softmax: 8960/50000 top1=81.819%
+softmax: 9600/50000 top1=81.812%
+softmax: 10240/50000 top1=81.865%
+softmax: 10880/50000 top1=81.967%
+softmax: 11520/50000 top1=81.806%
+softmax: 12160/50000 top1=81.702%
+softmax: 12800/50000 top1=81.695%
+softmax: 13440/50000 top1=81.674%
+softmax: 14080/50000 top1=81.733%
+softmax: 14720/50000 top1=81.855%
+softmax: 15360/50000 top1=81.777%
+softmax: 16000/50000 top1=81.713%
+softmax: 16640/50000 top1=81.731%
+softmax: 17280/50000 top1=81.742%
+softmax: 17920/50000 top1=81.702%
+softmax: 18560/50000 top1=81.638%
+softmax: 19200/50000 top1=81.734%
+softmax: 19840/50000 top1=81.668%
+softmax: 20480/50000 top1=81.675%
+softmax: 21120/50000 top1=81.562%
+softmax: 21760/50000 top1=81.608%
+softmax: 22400/50000 top1=81.603%
+softmax: 23040/50000 top1=81.528%
+softmax: 23680/50000 top1=81.495%
+softmax: 24320/50000 top1=81.472%
+softmax: 24960/50000 top1=81.458%
+softmax: 25600/50000 top1=81.367%
+softmax: 26240/50000 top1=81.372%
+softmax: 26880/50000 top1=81.283%
+softmax: 27520/50000 top1=81.297%
+softmax: 28160/50000 top1=81.250%
+softmax: 28800/50000 top1=81.243%
+softmax: 29440/50000 top1=81.236%
+softmax: 30080/50000 top1=81.270%
+softmax: 30720/50000 top1=81.315%
+softmax: 31360/50000 top1=81.371%
+softmax: 32000/50000 top1=81.416%
+softmax: 32640/50000 top1=81.452%
+softmax: 33280/50000 top1=81.409%
+softmax: 33920/50000 top1=81.424%
+softmax: 34560/50000 top1=81.455%
+softmax: 35200/50000 top1=81.443%
+softmax: 35840/50000 top1=81.445%
+softmax: 36480/50000 top1=81.502%
+softmax: 37120/50000 top1=81.501%
+softmax: 37760/50000 top1=81.502%
+softmax: 38400/50000 top1=81.471%
+softmax: 39040/50000 top1=81.498%
+softmax: 39680/50000 top1=81.494%
+softmax: 40320/50000 top1=81.496%
+softmax: 40960/50000 top1=81.519%
+softmax: 41600/50000 top1=81.517%
+softmax: 42240/50000 top1=81.539%
+softmax: 42880/50000 top1=81.521%
+softmax: 43520/50000 top1=81.537%
+softmax: 44160/50000 top1=81.495%
+softmax: 44800/50000 top1=81.498%
+softmax: 45440/50000 top1=81.483%
+softmax: 46080/50000 top1=81.491%
+softmax: 46720/50000 top1=81.453%
+softmax: 47360/50000 top1=81.425%
+softmax: 48000/50000 top1=81.433%
+softmax: 48640/50000 top1=81.394%
+softmax: 49280/50000 top1=81.425%
+softmax: 49920/50000 top1=81.444%
+softmax: 50000/50000 top1=81.452%
+{
+  "mode": "softmax",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.452,
+  "top5_percent": 95.772,
+  "seconds": 560.6789145809889,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 12,
+  "bits": 10,
+  "module_replacements": 0,
+  "lut_stats": {
+    "exp": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/exp/e12b10/qpwl_e12b10.json",
+      "inputs": 109485600000,
+      "outside": 0
+    },
+    "div": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/div/e12b10/qpwl_e12b10.json",
+      "inputs": 2234400000,
+      "outside": 0
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 12,
+  "ln_bits": 10,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled",
+  "lut_sha256": {
+    "exp": "f2fb82149cbc0d7aea55bd934191cf6fc6c7908767817fa71bf1d52d2c630913",
+    "div": "657b076654a158062dadeac273f1aec0480df15197c06198e2ace6ac7bd0d240"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "e4f187ce1c395d1f1de6dcb8d9dcf17e9e33cbf59e1f6f3a68201c2f7f351af6",
+    "ops.py": "1904f283bbf08b7628230899ae796b4042db234015a21cba999a23f4b2256a57"
+  },
+  "replacement_counts": {
+    "gelu": 0,
+    "layernorm": 0,
+    "softmax_function_override": true
+  },
+  "softmax_tail_count": 22297834931,
+  "softmax_input_count": 109485600000
+}

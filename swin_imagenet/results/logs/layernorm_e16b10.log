@@ -1,0 +1,122 @@
+layernorm: 640/50000 top1=80.781%
+layernorm: 1280/50000 top1=81.641%
+layernorm: 1920/50000 top1=81.615%
+layernorm: 2560/50000 top1=82.266%
+layernorm: 3200/50000 top1=81.938%
+layernorm: 3840/50000 top1=82.005%
+layernorm: 4480/50000 top1=81.830%
+layernorm: 5120/50000 top1=81.484%
+layernorm: 5760/50000 top1=81.649%
+layernorm: 6400/50000 top1=81.672%
+layernorm: 7040/50000 top1=81.804%
+layernorm: 7680/50000 top1=81.797%
+layernorm: 8320/50000 top1=81.887%
+layernorm: 8960/50000 top1=81.763%
+layernorm: 9600/50000 top1=81.760%
+layernorm: 10240/50000 top1=81.816%
+layernorm: 10880/50000 top1=81.930%
+layernorm: 11520/50000 top1=81.762%
+layernorm: 12160/50000 top1=81.653%
+layernorm: 12800/50000 top1=81.648%
+layernorm: 13440/50000 top1=81.629%
+layernorm: 14080/50000 top1=81.697%
+layernorm: 14720/50000 top1=81.821%
+layernorm: 15360/50000 top1=81.751%
+layernorm: 16000/50000 top1=81.688%
+layernorm: 16640/50000 top1=81.701%
+layernorm: 17280/50000 top1=81.707%
+layernorm: 17920/50000 top1=81.669%
+layernorm: 18560/50000 top1=81.616%
+layernorm: 19200/50000 top1=81.714%
+layernorm: 19840/50000 top1=81.648%
+layernorm: 20480/50000 top1=81.660%
+layernorm: 21120/50000 top1=81.558%
+layernorm: 21760/50000 top1=81.595%
+layernorm: 22400/50000 top1=81.589%
+layernorm: 23040/50000 top1=81.510%
+layernorm: 23680/50000 top1=81.474%
+layernorm: 24320/50000 top1=81.447%
+layernorm: 24960/50000 top1=81.434%
+layernorm: 25600/50000 top1=81.348%
+layernorm: 26240/50000 top1=81.357%
+layernorm: 26880/50000 top1=81.269%
+layernorm: 27520/50000 top1=81.283%
+layernorm: 28160/50000 top1=81.236%
+layernorm: 28800/50000 top1=81.229%
+layernorm: 29440/50000 top1=81.219%
+layernorm: 30080/50000 top1=81.253%
+layernorm: 30720/50000 top1=81.302%
+layernorm: 31360/50000 top1=81.358%
+layernorm: 32000/50000 top1=81.403%
+layernorm: 32640/50000 top1=81.440%
+layernorm: 33280/50000 top1=81.400%
+layernorm: 33920/50000 top1=81.415%
+layernorm: 34560/50000 top1=81.447%
+layernorm: 35200/50000 top1=81.438%
+layernorm: 35840/50000 top1=81.443%
+layernorm: 36480/50000 top1=81.499%
+layernorm: 37120/50000 top1=81.501%
+layernorm: 37760/50000 top1=81.494%
+layernorm: 38400/50000 top1=81.464%
+layernorm: 39040/50000 top1=81.486%
+layernorm: 39680/50000 top1=81.479%
+layernorm: 40320/50000 top1=81.478%
+layernorm: 40960/50000 top1=81.499%
+layernorm: 41600/50000 top1=81.495%
+layernorm: 42240/50000 top1=81.518%
+layernorm: 42880/50000 top1=81.495%
+layernorm: 43520/50000 top1=81.507%
+layernorm: 44160/50000 top1=81.463%
+layernorm: 44800/50000 top1=81.464%
+layernorm: 45440/50000 top1=81.450%
+layernorm: 46080/50000 top1=81.452%
+layernorm: 46720/50000 top1=81.419%
+layernorm: 47360/50000 top1=81.394%
+layernorm: 48000/50000 top1=81.402%
+layernorm: 48640/50000 top1=81.365%
+layernorm: 49280/50000 top1=81.396%
+layernorm: 49920/50000 top1=81.420%
+layernorm: 50000/50000 top1=81.428%
+{
+  "mode": "layernorm",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.428,
+  "top5_percent": 95.77,
+  "seconds": 419.5949538790155,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 16,
+  "bits": 10,
+  "module_replacements": 29,
+  "lut_stats": {
+    "rsqrt": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e16b10/qpwl_e16b10.json",
+      "inputs": 1122100000,
+      "outside": 0
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 16,
+  "ln_bits": 10,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled",
+  "lut_sha256": {
+    "rsqrt": "9332b3e34ebe6e3c0a86507e684759a93b9ac3e516a749cf2aef1a7ed78b48d9"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "e4f187ce1c395d1f1de6dcb8d9dcf17e9e33cbf59e1f6f3a68201c2f7f351af6",
+    "ops.py": "1904f283bbf08b7628230899ae796b4042db234015a21cba999a23f4b2256a57"
+  },
+  "replacement_counts": {
+    "gelu": 0,
+    "layernorm": 29,
+    "softmax_function_override": false
+  }
+}

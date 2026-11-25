@@ -1,4 +1,4 @@
-"""Validate and summarize the completed 36-configuration ImageNet sweep."""
+"""Validate and summarize the Swin ImageNet sweep, combinations and cross-model runs."""
 import argparse
 import csv
 import hashlib
@@ -42,6 +42,43 @@ def audit_primitives(root):
         writer.writerows(rows)
 
 
+
+def transition_text(c):
+    t = c['top1_transitions']
+    return f"{t['correct_to_wrong']} / {t['wrong_to_correct']}"
+
+
+def combination_lines(root, baseline):
+    path = root / 'combinations' / 'comparison.json'
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text())
+    lines = ['## 組合替換（GELU tail control；rsqrt 固定 e8b8）', '',
+             '| Mode | GELU/exp/div | Top-1 (%) | Top-1 drop (pp) | Top-5 (%) | Top-5 drop (pp) | 對→錯 / 錯→對 |',
+             '|---|---|---:|---:|---:|---:|---:|']
+    for c in data['comparisons']:
+        lines.append(f"| {c['mode']} | e{c['entries']}b{c['bits']} | {c['top1_percent']:.3f} | {c['top1_drop_pp']:.3f} | "
+                     f"{c['top5_percent']:.3f} | {c['top5_drop_pp']:.3f} | {transition_text(c)} |")
+    for name, c in data['incremental_comparisons'].items():
+        lines.append(f"\n加入 LayerNorm（{name.removeprefix('add_layernorm_')}）：Top-1 再下降 {c['top1_drop_pp']:+.3f} pp（負值為提升），"
+                     f"對→錯 / 錯→對 = {transition_text(c)}。")
+    return lines + ['']
+
+
+def other_swin_lines(root):
+    paths = sorted((root / 'other_swin').glob('*/e*b*/comparison.json'))
+    if not paths:
+        return []
+    lines = ['## 其他 Swin 模型（三個單元全替換，GELU/exp/div e10b8、rsqrt e8b8）', '',
+             '| Model | Baseline Top-1 (%) | 替換後 Top-1 (%) | Top-1 drop (pp) | Top-5 drop (pp) | 對→錯 / 錯→對 |',
+             '|---|---:|---:|---:|---:|---:|']
+    for path in paths:
+        c = json.loads(path.read_text())
+        model = path.parent.parent.name
+        lines.append(f"| {model} | {c['top1_percent'] + c['top1_drop_pp']:.3f} | {c['top1_percent']:.3f} | "
+                     f"{c['top1_drop_pp']:.3f} | {c['top5_drop_pp']:.3f} | {transition_text(c)} |")
+    return lines + ['']
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--results', type=Path, default=Path(__file__).resolve().parent / 'results')
@@ -70,9 +107,8 @@ def main():
             assert abs(correct - round(correct)) < 1e-6, path
         for name, stats in d['lut_stats'].items():
             assert stats['inputs'] == PER_IMAGE[name] * d['image_count'], path
-            assert 0 <= stats['outside'] <= stats['inputs'], path
-            if name != 'gelu':
-                assert stats['outside'] == 0, path
+            # GELU tail control and div/rsqrt shifts keep every LUT input inside its trained range.
+            assert stats['outside'] == 0, path
             lut_path = Path(stats['path'])
             p = json.loads(lut_path.read_text())
             assert (p['func_name'], p['num_entries'], p['bits']) == (name, entries, bits), path
@@ -104,26 +140,26 @@ def main():
             if r['mode'] == mode:
                 lines.append(f"| {r['entries']} | {r['bits']} | {r['top1_percent']:.3f} | {r['top1_drop_pp']:.3f} | {r['top5_percent']:.3f} | {r['top5_drop_pp']:.3f} |")
         lines.append('')
-    lines += ['## 實驗檢查與解讀', '',
+    lines += combination_lines(root, baseline) + other_swin_lines(root)
+    ranges = {mode: [r['top1_drop_pp'] for r in rows if r['mode'] == mode] for mode in MODES}
+    lines += ['## 實驗設定與解讀', '',
               '- 評估程式固定 IMAGENET1K_V1 及官方 transforms，eval + inference_mode，未訓練 Swin，未啟用 autocast，TF32 關閉。',
               '- GELU 替換 12 個模組；LayerNorm 替換 29 個模組；softmax 透過 F.softmax 攔截，故 module_replacements=0 正常。',
               '- 各 LUT 的全資料輸入計數符合 Swin-T 架構：每張 GELU 5,720,064、exp 2,189,712、div 44,688、rsqrt 22,442 個值。',
-              '- div / rsqrt 採 paper（GQA-LUT Table 2）固定 shift：div [0.5,4) 直接查，[4,32)/[32,256)/[256,2048) 右移 3/6/9；rsqrt [0.25,4) 直接查，[4,64)/[64,1024)/[1024,16384) 右移 4/8/12。縮放後輸入涵蓋完整訓練區間，所有設定 outside=0。',
+              '- GELU 採 tail control：[-4,4] 內查 LUT，x<-4 輸出 0，x>4 輸出 x；`gelu_raw_tail_counts` 記錄原始輸入落在兩端的數量。',
+              '- div / rsqrt 採 paper（GQA-LUT Table 2）固定 shift：div [0.5,4) 直接查，[4,32)/[32,256)/[256,2048) 右移 3/6/9；rsqrt [0.25,4) 直接查，[4,64)/[64,1024)/[1024,16384) 右移 4/8/12。',
               '- 小於 LUT 下限的輸入（LayerNorm 變異數常見）以最小的 2 的次方放大（rsqrt 為偶數次方），此為本實驗補充，paper 未規定。',
+              '- 所有 LUT 的輸入都落在訓練區間內（outside=0，已逐一檢查）。',
               '- 整數路徑是 Q16 輸入、整數比較及 int64 乘加；輸出恢復 FP32。bits 是 LUT 係數/斷點位數，並非整個運算單元採用該位數。',
               '- softmax 的減最大值、加總、輸出乘法仍用 FP32；LayerNorm 的均值、變異數與 affine 仍用 FP32；shift 以 FP32 ldexp 模擬。',
               '- softmax 同時替換 exp 與 reciprocal，且 z < -8 的 tail 歸零、負 exp 近似值截為零；drop 包含這些處理，未分離 exp / div 貢獻。',
-              '- LUT 以 MSE（絕對誤差）訓練；1/x 在 [2,4) 值小，相對誤差較大，softmax 對相對誤差敏感。',
-              '- 本表 GELU 為外推版本（超出 [-4,4] 沿最外側直線），drop 主要來自外推；tail control 結果見 tail_control/。',
-              '- 本表為單獨替換；組合結果見 followup/、tail_control/、small_combinations/，drop 不能相加。',
-              '- 50,000 張中 0.002 pp 等於淨 1 張；逐圖比較見各 predictions.csv 與 comparison.json。',
+              '- 單獨替換的 drop 不能相加；組合結果需看組合實驗。50,000 張中 0.002 pp 等於淨 1 張。',
               '- 全 validation 適合 benchmark；用它挑設定後，同一分數屬開發結果。若要最終泛化結論，需額外保留資料。',
-              '- seconds 含資料讀取及 PyTorch 整數模擬成本，未設計為硬體 latency / speedup benchmark，也無硬體面積量測。', '',
-              '## 建議候選', '',
-              '- GELU 必須搭配 tail control（x<-4 為 0、x>4 為 x）；有 tail control 時各設定 drop 皆約 0.01–0.06 pp。',
-              '- softmax：e8 的 drop 約 0.06 pp，e10 以上約 0.01–0.04 pp；LayerNorm 各設定約 0.01–0.04 pp。',
-              '- 若要正式面積/誤差 trade-off，需再加入硬體成本資料與周邊運算的定點模擬。', '',
-              '官方權重參考 Top-1 81.474%、Top-5 95.776%；本次 baseline 差異分別為 -0.004 / -0.008 pp。',
+              '- seconds 含資料讀取及 PyTorch 整數模擬成本，不是硬體 latency，也無硬體面積量測。', '',
+              '## 各單元 Top-1 drop 範圍（12 種設定）', '']
+    lines += [f'- {mode}：{min(v):.3f} – {max(v):.3f} pp' for mode, v in ranges.items()]
+    lines += ['', f"官方權重參考 Top-1 81.474%、Top-5 95.776%；本次 baseline 差異分別為 "
+              f"{baseline['top1_percent'] - 81.474:+.3f} / {baseline['top5_percent'] - 95.776:+.3f} pp。",
               '來源：https://docs.pytorch.org/vision/main/models/generated/torchvision.models.swin_t.html', '']
     (root / 'summary.md').write_text('\n'.join(lines))
     for path in Path(__file__).resolve().parent.glob('*.py'):
