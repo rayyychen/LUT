@@ -1,4 +1,4 @@
-"""Regression tests for combination runs, tail controls, and paired analysis."""
+"""Regression tests for GELU tail control, combination runs, reuse checks and paired analysis."""
 import contextlib
 import copy
 import io
@@ -31,7 +31,7 @@ class FakeHF:
         return {'image': Image.new('RGB', (240, 240), (index % 256, 30, 50)), 'label': index % 1000}
 
 
-class TestFollowup(unittest.TestCase):
+class TestPipeline(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.threads = torch.get_num_threads()
@@ -43,7 +43,7 @@ class TestFollowup(unittest.TestCase):
 
     def test_tail_policy_keeps_boundaries_and_changes_only_strict_tails(self):
         lut = IntegerPWL('gelu', 16, 10)
-        wrapper = ApproxGELU(lut, 'asymptotic')
+        wrapper = ApproxGELU(lut)
         x = torch.tensor([-32., -5., -4., -1., 0., 1., 4., 5., 32.])
         actual = wrapper(x)
         inside = (x >= -4) & (x <= 4)
@@ -103,49 +103,72 @@ class TestFollowup(unittest.TestCase):
         with self.assertRaises(ValueError):
             paired_counts(a, list(reversed(b)))
 
+    def run_evaluate(self, template, path, mode, *extra):
+        argv = ['evaluate.py', '--huggingface', '--device', 'cpu', '--workers', '0',
+                '--batch-size', '2', '--max-images', '2', '--mode', mode, '--entries', '16',
+                '--bits', '10', '--ln-entries', '8', '--ln-bits', '8', '--save-predictions',
+                '--output', str(path), *extra]
+        out = io.StringIO()
+        with patch.object(sys, 'argv', argv), patch('datasets.load_dataset', return_value=FakeHF()), \
+             patch('evaluate.models.swin_t', side_effect=lambda **kw: copy.deepcopy(template)) as builder, \
+             contextlib.redirect_stdout(out):
+            evaluate_main()
+        return builder, out.getvalue()
+
     def test_evaluation_and_prediction_artifacts_end_to_end(self):
         torch.manual_seed(3)
         template = models.swin_t(weights=None).eval()
         with tempfile.TemporaryDirectory() as directory:
             runs = {}
             paths = []
-            for mode, tail in (('baseline', 'extrapolate'), ('gelu', 'extrapolate'),
-                               ('gelu_softmax', 'extrapolate'), ('all', 'extrapolate'), ('gelu', 'asymptotic')):
-                path = Path(directory) / f'{mode}_{tail}.json'
-                argv = ['evaluate.py', '--huggingface', '--device', 'cpu', '--workers', '0',
-                        '--batch-size', '2', '--max-images', '2', '--mode', mode, '--entries', '16',
-                        '--bits', '10', '--ln-entries', '8', '--ln-bits', '8', '--gelu-tail', tail,
-                        '--save-predictions', '--output', str(path)]
-                with patch.object(sys, 'argv', argv), patch('datasets.load_dataset', return_value=FakeHF()), \
-                     patch('evaluate.models.swin_t', side_effect=lambda **kw: copy.deepcopy(template)), \
-                     contextlib.redirect_stdout(io.StringIO()):
-                    evaluate_main()
-                runs[(mode, tail)] = load_run(path)
+            for mode in ('baseline', 'gelu', 'gelu_softmax', 'all'):
+                path = Path(directory) / f'{mode}.json'
+                self.run_evaluate(template, path, mode)
+                runs[mode] = load_run(path)
                 paths.append(path)
-            baseline, baseline_rows = runs[('baseline', 'extrapolate')]
+            baseline, baseline_rows = runs['baseline']
             for result, rows in runs.values():
                 summary = compare(baseline, baseline_rows, result, rows)
                 transitions = summary['top1_transitions']
                 self.assertEqual(sum(transitions[k] for k in ('both_correct', 'both_wrong', 'correct_to_wrong', 'wrong_to_correct')), 2)
-            result, rows = runs[('all', 'extrapolate')]
+            result, rows = runs['all']
             self.assertEqual(result['replacement_counts'], {'gelu': 12, 'layernorm': 29, 'softmax_function_override': True})
+            self.assertEqual(result['lut_stats']['gelu']['outside'], 0)
             report = Path(directory) / 'comparison.json'
-            argv = ['compare_predictions.py', '--baseline', str(paths[0]), '--gelu-reference', str(paths[1]),
+            argv = ['compare_predictions.py', '--baseline', str(paths[0]),
                     '--runs', *map(str, paths[1:]), '--output', str(report)]
             with patch.object(sys, 'argv', argv), contextlib.redirect_stdout(io.StringIO()):
                 compare_main()
             comparison = json.loads(report.read_text())
-            self.assertEqual(len(comparison['comparisons']), 4)
-            self.assertEqual(set(comparison['incremental_comparisons']),
-                             {'add_softmax_to_gelu', 'add_layernorm_to_gelu_softmax'})
-            self.assertIn('versus_gelu_extrapolate', comparison['comparisons'][-1])
+            self.assertEqual(len(comparison['comparisons']), 3)
+            self.assertEqual(set(comparison['incremental_comparisons']), {'add_layernorm_e16b10'})
             changed = dict(result, dataset_fingerprint='different')
             with self.assertRaises(ValueError):
                 compare(baseline, baseline_rows, changed, rows)
             prediction_path = Path(directory) / result['predictions_file']
             prediction_path.write_text('corrupt')
             with self.assertRaises(ValueError):
-                load_run(Path(directory) / 'all_extrapolate.json')
+                load_run(Path(directory) / 'all.json')
+
+    def test_reuse_skips_matching_output_and_rejects_stale_output(self):
+        torch.manual_seed(4)
+        template = models.swin_t(weights=None).eval()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'gelu.json'
+            self.run_evaluate(template, path, 'gelu', '--reuse')
+            first = path.read_text()
+            builder, output = self.run_evaluate(template, path, 'gelu', '--reuse')
+            builder.assert_not_called()
+            self.assertIn('Reusing validated', output)
+            self.assertEqual(path.read_text(), first)
+            # Different settings or a stale source hash must not be silently reused.
+            with self.assertRaisesRegex(ValueError, 'bits'):
+                self.run_evaluate(template, path, 'gelu', '--reuse', '--bits', '8')
+            stale = json.loads(first)
+            stale['source_sha256']['ops.py'] = 'old'
+            path.write_text(json.dumps(stale))
+            with self.assertRaisesRegex(ValueError, 'source_sha256'):
+                self.run_evaluate(template, path, 'gelu', '--reuse')
 
     def test_distribution_command_counts_complete_random_image_subset(self):
         torch.manual_seed(5)

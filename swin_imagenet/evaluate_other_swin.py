@@ -1,4 +1,4 @@
-"""Run matching baseline/all-tail-control evaluations for another pretrained Swin."""
+"""Run matching baseline / all-operator LUT evaluations for another pretrained Swin."""
 import argparse
 import csv
 import hashlib
@@ -28,7 +28,7 @@ def run_model(args, weights, dataset, fingerprint, mode, path):
                 'subset_first_n': args.max_images, 'device': args.device, 'batch_size': args.batch_size,
                 'torch': torch.__version__, 'torchvision': torchvision.__version__,
                 'entries': args.entries, 'bits': args.bits, 'ln_entries': 8, 'ln_bits': 8,
-                'mode': mode, 'gelu_tail': 'asymptotic',
+                'mode': mode,
                 'source_sha256': {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
                                   for name in ('evaluate_other_swin.py', 'evaluate.py', 'ops.py')}}
     if path.exists():
@@ -56,7 +56,7 @@ def run_model(args, weights, dataset, fingerprint, mode, path):
             elif isinstance(module, nn.LayerNorm):
                 handles.append(module.register_forward_pre_hook(norm_hook))
     luts, softmax, replacements = replace_modules(model, mode, args.entries, args.bits,
-                                                 ln_entries=8, ln_bits=8, gelu_tail='asymptotic')
+                                                 ln_entries=8, ln_bits=8)
     if mode == 'baseline':
         native = torch.nn.functional.softmax
         def tracked(x, dim=None, **kwargs):
@@ -156,7 +156,7 @@ def main():
         output = output / f'smoke_{args.max_images}'
     output.mkdir(parents=True, exist_ok=True)
     baseline, baseline_rows = run_model(args, weights, dataset, ds._fingerprint, 'baseline', output / 'baseline.json')
-    result, rows = run_model(args, weights, dataset, ds._fingerprint, 'all', output / 'all_asymptotic.json')
+    result, rows = run_model(args, weights, dataset, ds._fingerprint, 'all', output / 'all.json')
     if baseline['primitive_input_counts'] != result['primitive_input_counts']:
         raise RuntimeError('Primitive input counts differ from baseline routing')
     comparison = compare(baseline, baseline_rows, result, rows)

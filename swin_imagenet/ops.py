@@ -80,20 +80,16 @@ def scaled_positive(lut, x, kind):
 
 
 class ApproxGELU(nn.Module):
-    def __init__(self, lut, tail='extrapolate'):
+    """GELU LUT inside its trained range; 0 below it and identity above it (tail control)."""
+    def __init__(self, lut):
         super().__init__()
         self.lut = lut
-        if tail not in ('extrapolate', 'asymptotic'):
-            raise ValueError(f'Unknown GELU tail policy: {tail}')
-        self.tail = tail
         self.register_buffer('negative_tail', torch.zeros((), dtype=torch.int64, device=lut.points.device))
         self.register_buffer('positive_tail', torch.zeros((), dtype=torch.int64, device=lut.points.device))
 
     def forward(self, x):
         self.negative_tail.add_((x < self.lut.lo).sum())
         self.positive_tail.add_((x > self.lut.hi).sum())
-        if self.tail == 'extrapolate':
-            return self.lut(x)
         y = self.lut(x.clamp(self.lut.lo, self.lut.hi))
         return torch.where(x < self.lut.lo, 0., torch.where(x > self.lut.hi, x, y))
 
@@ -134,21 +130,28 @@ class ApproxSoftmax(nn.Module):
         return e * scaled_positive(self.div, e.sum(dim, keepdim=True), 'div')
 
 
-def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None, gelu_tail='extrapolate'):
+MODE_PRIMITIVES = {'baseline': (), 'gelu': ('gelu',), 'softmax': ('exp', 'div'), 'layernorm': ('rsqrt',),
+                   'gelu_softmax': ('gelu', 'exp', 'div'), 'all': ('gelu', 'exp', 'div', 'rsqrt')}
+
+
+def lut_config(name, entries, bits, ln_entries=None, ln_bits=None):
+    """(entries, bits) used for one primitive; rsqrt may use an independent table size."""
+    if name == 'rsqrt':
+        return (ln_entries if ln_entries is not None else entries, ln_bits if ln_bits is not None else bits)
+    return entries, bits
+
+
+def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None):
     luts = {}
-    names = {'gelu': ['gelu'], 'softmax': ['exp', 'div'], 'layernorm': ['rsqrt'], 'baseline': [],
-             'gelu_softmax': ['gelu', 'exp', 'div'], 'all': ['gelu', 'exp', 'div', 'rsqrt']}[mode]
     device = next(model.parameters()).device
-    for name in names:
-        e = ln_entries if name == 'rsqrt' and ln_entries is not None else entries
-        b = ln_bits if name == 'rsqrt' and ln_bits is not None else bits
-        luts[name] = IntegerPWL(name, e, b).to(device)
+    for name in MODE_PRIMITIVES[mode]:
+        luts[name] = IntegerPWL(name, *lut_config(name, entries, bits, ln_entries, ln_bits)).to(device)
     count = 0
     def walk(module):
         nonlocal count
         for name, child in list(module.named_children()):
             if 'gelu' in luts and isinstance(child, nn.GELU):
-                setattr(module, name, ApproxGELU(luts['gelu'], gelu_tail))
+                setattr(module, name, ApproxGELU(luts['gelu']))
                 count += 1
             elif 'rsqrt' in luts and isinstance(child, nn.LayerNorm):
                 setattr(module, name, ApproxLayerNorm(child, luts['rsqrt']))

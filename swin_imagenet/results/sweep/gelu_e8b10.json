@@ -5,9 +5,9 @@
   "data": "huggingface:ILSVRC/imagenet-1k:validation",
   "image_count": 50000,
   "subset_first_n": null,
-  "top1_percent": 80.636,
-  "top5_percent": 95.372,
-  "seconds": 369.93909016699763,
+  "top1_percent": 81.424,
+  "top5_percent": 95.772,
+  "seconds": 436.06871296997997,
   "batch_size": 32,
   "device": "cuda",
   "torch": "2.13.0+cu130",
@@ -18,22 +18,22 @@
     "gelu": {
       "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/gelu/e8b10/qpwl_e8b10.json",
       "inputs": 286003200000,
-      "outside": 13519321829
+      "outside": 0
     }
   },
   "dataset_fingerprint": "d1902e23cb920855",
   "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
   "ln_entries": 8,
   "ln_bits": 10,
-  "gelu_tail": "extrapolate",
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
   "arithmetic": "Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled",
   "lut_sha256": {
     "gelu": "6b50a568bf9f720f2083fc2ce8ad039cd6e67e8de3d1c4848a8ab328fa0a60d5"
   },
   "torchvision": "0.28.0+cu130",
   "source_sha256": {
-    "evaluate.py": "6624d7bd6893965ed92542ea0cd1289d33967a5bb6061ee968bad48870b43abd",
-    "ops.py": "d6b542de6a87b069940fa7f7fc78f55a50f4ff2c97b70742fa7568a3bab4f089"
+    "evaluate.py": "e4f187ce1c395d1f1de6dcb8d9dcf17e9e33cbf59e1f6f3a68201c2f7f351af6",
+    "ops.py": "1904f283bbf08b7628230899ae796b4042db234015a21cba999a23f4b2256a57"
   },
   "replacement_counts": {
     "gelu": 12,
@@ -41,8 +41,8 @@
     "softmax_function_override": false
   },
   "gelu_raw_tail_counts": {
-    "negative": 13354677005,
-    "positive": 164644824,
+    "negative": 11744678362,
+    "positive": 164200291,
     "inputs": 286003200000
   }
 }

@@ -51,7 +51,7 @@ def compare(baseline_result, baseline_rows, result, rows):
             if key == 'subset_first_n' and result.get(key) is None and baseline_result.get(key) is None:
                 continue
             raise ValueError(f'Run metadata mismatch or missing field: {key}')
-    return {'mode': result['mode'], 'gelu_tail': result['gelu_tail'],
+    return {'mode': result['mode'], 'entries': result['entries'], 'bits': result['bits'],
             'top1_percent': result['top1_percent'], 'top5_percent': result['top5_percent'],
             'top1_drop_pp': baseline_result['top1_percent'] - result['top1_percent'],
             'top5_drop_pp': baseline_result['top5_percent'] - result['top5_percent'],
@@ -63,41 +63,32 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--baseline', type=Path, required=True)
     p.add_argument('--runs', type=Path, nargs='+', required=True)
-    p.add_argument('--gelu-reference', type=Path, help='Also compare the asymptotic-tail run directly to this GELU run')
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
     baseline, baseline_rows = load_run(args.baseline)
     if baseline['mode'] != 'baseline':
         p.error('--baseline must contain a baseline run')
-    reference = load_run(args.gelu_reference) if args.gelu_reference else None
-    if reference and (reference[0]['mode'] != 'gelu' or reference[0]['gelu_tail'] != 'extrapolate'):
-        p.error('--gelu-reference must be a GELU-only extrapolate run')
     comparisons = []
     runs = {}
     for path in args.runs:
         result, rows = load_run(path)
-        runs[(result['mode'], result['gelu_tail'])] = (result, rows)
+        runs[(result['mode'], result['entries'], result['bits'])] = (result, rows)
         comparison = compare(baseline, baseline_rows, result, rows)
         comparison['result_file'] = str(path)
-        if reference and result['mode'] == 'gelu' and result['gelu_tail'] == 'asymptotic':
-            for key in ('entries', 'bits', 'lut_sha256'):
-                if result[key] != reference[0][key]:
-                    raise ValueError(f'GELU tail control must use identical LUTs: {key}')
-            comparison['versus_gelu_extrapolate'] = compare(reference[0], reference[1], result, rows)
         comparisons.append(comparison)
         print(f"{path.stem}: top1={result['top1_percent']:.3f}% drop={comparison['top1_drop_pp']:.3f} pp; "
               f"correct->wrong={comparison['top1_transitions']['correct_to_wrong']}, "
               f"wrong->correct={comparison['top1_transitions']['wrong_to_correct']}")
+    # Effect of adding LayerNorm on top of GELU+softmax with identical GELU/exp/div tables.
     increments = {}
-    for name, before, after in (
-            ('add_softmax_to_gelu', ('gelu', 'extrapolate'), ('gelu_softmax', 'extrapolate')),
-            ('add_layernorm_to_gelu_softmax', ('gelu_softmax', 'extrapolate'), ('all', 'extrapolate'))):
-        if before in runs and after in runs:
-            a, b = runs[before], runs[after]
-            for primitive, checksum in a[0]['lut_sha256'].items():
-                if b[0]['lut_sha256'].get(primitive) != checksum:
-                    raise ValueError(f'Incremental comparison changed an existing LUT: {primitive}')
-            increments[name] = compare(a[0], a[1], b[0], b[1])
+    for (mode, entries, bits), (before, before_rows) in sorted(runs.items()):
+        after = runs.get(('all', entries, bits))
+        if mode != 'gelu_softmax' or after is None:
+            continue
+        for primitive, checksum in before['lut_sha256'].items():
+            if after[0]['lut_sha256'].get(primitive) != checksum:
+                raise ValueError(f'Incremental comparison changed an existing LUT: {primitive}')
+        increments[f'add_layernorm_e{entries}b{bits}'] = compare(before, before_rows, *after)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({'baseline': str(args.baseline), 'image_count': baseline['image_count'],
                                       'comparisons': comparisons, 'incremental_comparisons': increments}, indent=2) + '\n')

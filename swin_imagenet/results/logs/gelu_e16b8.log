@@ -1,0 +1,127 @@
+gelu: 640/50000 top1=80.625%
+gelu: 1280/50000 top1=81.562%
+gelu: 1920/50000 top1=81.667%
+gelu: 2560/50000 top1=82.305%
+gelu: 3200/50000 top1=82.031%
+gelu: 3840/50000 top1=82.083%
+gelu: 4480/50000 top1=81.897%
+gelu: 5120/50000 top1=81.543%
+gelu: 5760/50000 top1=81.701%
+gelu: 6400/50000 top1=81.719%
+gelu: 7040/50000 top1=81.847%
+gelu: 7680/50000 top1=81.836%
+gelu: 8320/50000 top1=81.935%
+gelu: 8960/50000 top1=81.808%
+gelu: 9600/50000 top1=81.812%
+gelu: 10240/50000 top1=81.855%
+gelu: 10880/50000 top1=81.967%
+gelu: 11520/50000 top1=81.780%
+gelu: 12160/50000 top1=81.661%
+gelu: 12800/50000 top1=81.656%
+gelu: 13440/50000 top1=81.629%
+gelu: 14080/50000 top1=81.683%
+gelu: 14720/50000 top1=81.814%
+gelu: 15360/50000 top1=81.751%
+gelu: 16000/50000 top1=81.688%
+gelu: 16640/50000 top1=81.695%
+gelu: 17280/50000 top1=81.701%
+gelu: 17920/50000 top1=81.663%
+gelu: 18560/50000 top1=81.611%
+gelu: 19200/50000 top1=81.703%
+gelu: 19840/50000 top1=81.638%
+gelu: 20480/50000 top1=81.646%
+gelu: 21120/50000 top1=81.544%
+gelu: 21760/50000 top1=81.572%
+gelu: 22400/50000 top1=81.571%
+gelu: 23040/50000 top1=81.489%
+gelu: 23680/50000 top1=81.457%
+gelu: 24320/50000 top1=81.435%
+gelu: 24960/50000 top1=81.418%
+gelu: 25600/50000 top1=81.332%
+gelu: 26240/50000 top1=81.338%
+gelu: 26880/50000 top1=81.246%
+gelu: 27520/50000 top1=81.265%
+gelu: 28160/50000 top1=81.218%
+gelu: 28800/50000 top1=81.212%
+gelu: 29440/50000 top1=81.196%
+gelu: 30080/50000 top1=81.233%
+gelu: 30720/50000 top1=81.283%
+gelu: 31360/50000 top1=81.342%
+gelu: 32000/50000 top1=81.388%
+gelu: 32640/50000 top1=81.422%
+gelu: 33280/50000 top1=81.373%
+gelu: 33920/50000 top1=81.389%
+gelu: 34560/50000 top1=81.418%
+gelu: 35200/50000 top1=81.409%
+gelu: 35840/50000 top1=81.415%
+gelu: 36480/50000 top1=81.475%
+gelu: 37120/50000 top1=81.482%
+gelu: 37760/50000 top1=81.478%
+gelu: 38400/50000 top1=81.443%
+gelu: 39040/50000 top1=81.465%
+gelu: 39680/50000 top1=81.462%
+gelu: 40320/50000 top1=81.471%
+gelu: 40960/50000 top1=81.492%
+gelu: 41600/50000 top1=81.490%
+gelu: 42240/50000 top1=81.513%
+gelu: 42880/50000 top1=81.493%
+gelu: 43520/50000 top1=81.507%
+gelu: 44160/50000 top1=81.465%
+gelu: 44800/50000 top1=81.469%
+gelu: 45440/50000 top1=81.452%
+gelu: 46080/50000 top1=81.456%
+gelu: 46720/50000 top1=81.423%
+gelu: 47360/50000 top1=81.398%
+gelu: 48000/50000 top1=81.406%
+gelu: 48640/50000 top1=81.367%
+gelu: 49280/50000 top1=81.400%
+gelu: 49920/50000 top1=81.424%
+gelu: 50000/50000 top1=81.432%
+{
+  "mode": "gelu",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.432,
+  "top5_percent": 95.768,
+  "seconds": 912.6554968970013,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 16,
+  "bits": 8,
+  "module_replacements": 12,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/table_retrain/training/table2_e16/gelu/qpwl_e16b8.json",
+      "inputs": 286003200000,
+      "outside": 0
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 16,
+  "ln_bits": 8,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled",
+  "lut_sha256": {
+    "gelu": "32be6779d9cb34b9b5d84cfd34589b1a637ae71071c58c4d2d7840d3fece1382"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "e4f187ce1c395d1f1de6dcb8d9dcf17e9e33cbf59e1f6f3a68201c2f7f351af6",
+    "ops.py": "1904f283bbf08b7628230899ae796b4042db234015a21cba999a23f4b2256a57"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 0,
+    "softmax_function_override": false
+  },
+  "gelu_raw_tail_counts": {
+    "negative": 11760051719,
+    "positive": 164151286,
+    "inputs": 286003200000
+  }
+}

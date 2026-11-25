@@ -1,0 +1,42 @@
+{
+  "model": "torchvision swin_v2_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_v2_t-b137f0e2.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[256]\n    resize_size=[260]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "device": "cuda",
+  "batch_size": 8,
+  "torch": "2.13.0+cu130",
+  "torchvision": "0.28.0+cu130",
+  "entries": 10,
+  "bits": 8,
+  "ln_entries": 8,
+  "ln_bits": 8,
+  "mode": "baseline",
+  "source_sha256": {
+    "evaluate_other_swin.py": "0f6444dfda6067361401cb80c9a7220d8be90f7189f71c95123e28d3ee629840",
+    "evaluate.py": "e4f187ce1c395d1f1de6dcb8d9dcf17e9e33cbf59e1f6f3a68201c2f7f351af6",
+    "ops.py": "1904f283bbf08b7628230899ae796b4042db234015a21cba999a23f4b2256a57"
+  },
+  "top1_percent": 82.068,
+  "top5_percent": 96.132,
+  "seconds": 187.9804487520014,
+  "module_replacements": 0,
+  "expected_module_counts": {
+    "gelu": 12,
+    "layernorm": 29
+  },
+  "primitive_input_counts": {
+    "gelu": 373555200000,
+    "rsqrt": 1465600000,
+    "exp": 186777600000,
+    "div": 2918400000
+  },
+  "lut_stats": {},
+  "arithmetic": "Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled",
+  "lut_sha256": {},
+  "predictions_file": "baseline.predictions.csv",
+  "predictions_sha256": "35599d7dfdf6d7c2a2f66cb0b842eae51e90e22c10f5e455837372986b379878"
+}
