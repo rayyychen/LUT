@@ -31,27 +31,34 @@ class TestAudit(unittest.TestCase):
     def tearDownClass(cls):
         torch.set_num_threads(cls.previous_threads)
 
-    def test_all_exports_match_independent_decoding_at_q16_inputs(self):
-        # Include the breakpoints and both adjacent Q16 values, plus extrapolation.
+    def test_all_exports_match_independent_fixed_point_reference(self):
         for name in ('gelu', 'exp', 'div', 'rsqrt'):
             for entries in (8, 10, 12, 16):
                 for bits in (8, 10, 12):
-                    with self.subTest(name=name, entries=entries, bits=bits):
-                        lut = IntegerPWL(name, entries, bits)
-                        p = json.loads(lut.path.read_text())
-                        points = [v * 2.0 ** -p['point']['shift'] for v in p['point']['int_vals']]
-                        probes = [lut.lo - 1, lut.lo, 0., lut.hi, lut.hi + 1]
-                        probes += [v + delta / 65536 for v in points for delta in (-1, 0, 1)]
-                        expected = []
-                        for x in probes:
-                            segment = sum(x > point for point in points)
-                            piece = p['piece'][segment]
-                            expected.append((piece['k'] * x + piece['b']) * 2.0 ** -piece['shift'])
-                        torch.testing.assert_close(lut(torch.tensor(probes)), torch.tensor(expected), rtol=1e-6, atol=2e-6)
-                        for piece in p['piece']:
-                            self.assertLessEqual(max(abs(piece['k']), abs(piece['b'])), 2 ** (bits - 1))
-                            bound = abs(piece['k']) * 32768 * 65536 + abs(piece['b']) * 65536
-                            self.assertLess(bound, 2 ** 63)
+                    for input_bits in (8, 10):
+                        with self.subTest(name=name, entries=entries, bits=bits, input_bits=input_bits):
+                            lut = IntegerPWL(name, entries, bits, input_bits=input_bits)
+                            p = json.loads(lut.path.read_text())
+                            points = [v * 2.0 ** -p['point']['shift'] for v in p['point']['int_vals']]
+                            signed = name in ('gelu', 'exp')
+                            expected_shift = input_bits - (4 if name == 'exp' else 3 if signed else 2)
+                            self.assertEqual(lut.input_shift, expected_shift)
+                            self.assertEqual(lut.stats()['input_signed'], signed)
+                            step = 2.0 ** -expected_shift
+                            magnitude = 2 ** (input_bits - int(signed))
+                            lower = -magnitude if signed else 0
+                            upper = magnitude - 1
+                            probes = [(lower - 2) * step, lut.lo, 0., lut.hi, (upper + 2) * step]
+                            probes += [v + delta * step for v in points for delta in (-1, 0, 1)]
+                            expected = []
+                            for x in probes:
+                                qx = min(upper, max(lower, round(x / step))) * step
+                                piece = p['piece'][sum(qx > point for point in points)]
+                                expected.append((math.floor(piece['k'] * qx) + piece['b']) *
+                                                2.0 ** -piece['shift'])
+                            torch.testing.assert_close(lut(torch.tensor(probes)), torch.tensor(expected),
+                                                       rtol=0, atol=0)
+                            self.assertEqual(lut.stats()['input_saturated'], 2 if name == 'exp' else 3)
 
     def test_all_scaled_exports_across_paper_shift_range(self):
         # Paper fixed shifts cover div up to 2048 and rsqrt up to 16384; small inputs are shifted up.

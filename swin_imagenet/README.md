@@ -4,7 +4,7 @@ Pretrained torchvision Swin models (ImageNet-1K `IMAGENET1K_V1` weights and prep
 
 ## Environment and data
 
-Use the existing `myenv` Conda environment (CUDA PyTorch + torchvision). Weights are downloaded by torchvision on first use.
+Use the existing `myenv` Conda environment (Python 3.10 and CUDA-capable PyTorch). From the repository root, install the Python dependencies with `python -m pip install -r requirements.txt`. The GPU runs were smoke-tested with the PyTorch CUDA 13.0 build. Weights are downloaded by torchvision on first use.
 
 Data comes from either:
 
@@ -15,7 +15,8 @@ Data comes from either:
 
 ## Numerical behavior
 
-- **LUT core** (`ops.IntegerPWL`): integer breakpoints, slopes, intercepts and per-piece shifts come from the exported JSON. Input is rounded to signed Q16; segment selection and `k*x + b` use integer arithmetic with int64 intermediates; the result is converted to FP32. Q16/int64 are simulation choices, not a claim of an INT8-only datapath. `bits` is the coefficient/breakpoint bit width.
+- **LUT core** (`ops.IntegerPWL`): `--input-bits` sets the input width (8 by default, or 10). GELU and EXP use signed inputs. DIV and RSQRT use unsigned inputs. The power-of-two step comes from the exported range. Rounded inputs above the largest representable code saturate to that code. For GELU, DIV and RSQRT, that code is one step below the upper endpoint. The evaluator compares inputs and breakpoints at a common scale and selects the left segment at equality to match training. It arithmetically shifts the integer product before adding the intercept. The integer result uses the selected segment's scale and is converted to FP32 at the operator boundary. The simulator uses wide intermediates. `--bits` sets the independent coefficient and breakpoint width.
+- Each run records the input signedness, shift and saturation count for each LUT. Layers using the same LUT share its scale.
 - **GELU**: replaces every `nn.GELU` with tail control: the LUT inside its trained range [-4,4], 0 below -4 and identity above 4 (GELU's asymptotes). `gelu_raw_tail_counts` records how many inputs fell in each tail.
 - **Softmax**: replaces `torch.nn.functional.softmax` (the only softmax call in torchvision Swin attention). FP32 row max is subtracted, inputs below -8 become 0 (shifted-window masks fall here), exp uses the LUT with negative outputs clamped to 0, the sum is FP32, and the reciprocal uses the div LUT.
 - **LayerNorm**: replaces every `nn.LayerNorm`; mean, variance, epsilon and affine stay FP32, only rsqrt uses the LUT.
@@ -33,13 +34,16 @@ Regenerate every result (45 full-validation runs, about 6–7 hours on a laptop 
 
 ```bash
 conda activate myenv
-bash swin_imagenet/run_all.sh
+python -m pip install -r requirements.txt
+hf auth login
+INPUT_BITS=8 bash swin_imagenet/run_all.sh
+INPUT_BITS=10 bash swin_imagenet/run_all.sh
 ```
 
-Per-run logs go to `results/logs/`. The script is restartable: `evaluate.py --reuse` keeps an existing output only if its settings, `evaluate.py`/`ops.py` hashes, LUT file hashes and prediction checksum match; otherwise it stops with an error instead of silently reusing stale results (delete the file to rerun it). A single run:
+Runs and logs go to `results/input8/` or `results/input10/`. The results at the top level of `results/` are from the earlier Q16 experiment. The script is restartable: `evaluate.py --reuse` keeps an existing output only if its settings, `evaluate.py`/`ops.py` hashes, LUT file hashes and prediction checksum match. A single run:
 
 ```bash
-python swin_imagenet/evaluate.py --huggingface --mode softmax --entries 10 --bits 8 --batch-size 32 --output /tmp/softmax_e10b8.json
+python swin_imagenet/evaluate.py --huggingface --mode softmax --entries 10 --bits 8 --input-bits 10 --batch-size 32 --output /tmp/softmax_e10b8_input10.json
 ```
 
 Modes: `baseline`, `gelu`, `softmax`, `layernorm`, `gelu_softmax`, `all`. Options: `--entries {8,10,12,16}`, `--bits {8,10,12}`, `--ln-entries/--ln-bits` (independent rsqrt table), `--save-predictions` (ordered top-5 CSV beside the JSON), `--reuse`.
@@ -50,7 +54,7 @@ Tests (CPU, no downloads, random weights):
 python -m unittest discover -s swin_imagenet -p 'test*.py' -v
 ```
 
-## Experiments and outputs (`results/`)
+## Experiments and outputs (`results/input8/` or `results/input10/`)
 
 | Step in `run_all.sh` | Script | Output |
 |---|---|---|
@@ -58,7 +62,7 @@ python -m unittest discover -s swin_imagenet -p 'test*.py' -v
 | 2. Combinations: GELU+softmax and all three at e10b8 and e16b10 (rsqrt e8b8), with per-image comparison against the baseline | `evaluate.py`, `compare_predictions.py` | `combinations/` |
 | 3. GELU input tail counts beyond ±4/5/6 on 2,048 random images (all channels, all 12 GELU layers) | `analyze_gelu_inputs.py` | `gelu_input_ranges.json` |
 | 4. Swin-S and Swin-V2-T: own baseline vs all three (e10b8, rsqrt e8b8) | `evaluate_other_swin.py` | `other_swin/<model>/e10b8/` |
-| 5. Summary tables, accuracy-drop figure, LUT error audit | `summarize_results.py --plot --audit-primitives` | `summary.md`, `summary.csv`, `accuracy_drop.png`, `lut_audit.csv`, `audit_manifest.json` |
+| 5. Summary tables, Top-1 / Top-5 accuracy-drop figures, LUT error audit | `summarize_results.py --plot --audit-primitives` | `summary.md`, `summary.csv`, `accuracy_drop.png` (Top-1), `accuracy_drop_top5.png` (Top-5), `lut_audit.csv`, `audit_manifest.json` |
 
 Notes:
 

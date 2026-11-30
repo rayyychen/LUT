@@ -1,5 +1,6 @@
 """Integer QPWL primitives and FP32 operator wrappers for Swin evaluation."""
 import json
+import math
 from pathlib import Path
 
 import torch
@@ -7,12 +8,16 @@ import yaml
 from torch import nn
 
 ROOT = Path(__file__).resolve().parent.parent / 'NQA-LUT'
+LUT_INPUT_BITS = (8, 10)
+LUT_ARITHMETIC = 'Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary'
 
 
 class IntegerPWL(nn.Module):
-    """Q16 input, integer comparisons and affine arithmetic; FP32 output boundary."""
-    def __init__(self, name, entries=8, bits=8):
+    """Fixed-point input and NQA-LUT multiply-shift-add with a scaled integer result."""
+    def __init__(self, name, entries=8, bits=8, *, input_bits=8):
         super().__init__()
+        if input_bits not in LUT_INPUT_BITS:
+            raise ValueError(f'Unsupported LUT input width: {input_bits}')
         # The norm_benchmark config's output_dir is the single source of each LUT export.
         config = ROOT / 'experiments' / 'norm_benchmark' / 'configs' / name / f'e{entries}b{bits}.yaml'
         output_dir = yaml.safe_load(config.read_text())['output_dir']
@@ -22,28 +27,50 @@ class IntegerPWL(nn.Module):
             raise ValueError(f'Unexpected LUT identity: {path}')
         self.name, self.path = name, path
         self.lo, self.hi = p['x_range']
-        self.input_shift = 16
-        ps = p['point']['shift']
-        if not 0 <= ps <= self.input_shift or any(not 0 <= v['shift'] <= 30 for v in p['piece']):
+        self.input_bits = input_bits
+        self.input_signed = self.lo < 0
+        magnitude = 1 << (input_bits - int(self.input_signed))
+        self.input_min = -magnitude if self.input_signed else 0
+        self.input_max = magnitude - 1
+        # Treat the positive endpoint as the end of the bin range and saturate to its last code.
+        step = max(abs(self.lo), abs(self.hi)) / magnitude
+        self.input_shift = -math.ceil(math.log2(step))
+        point_shift = p['point']['shift']
+        if not 0 <= point_shift <= 30 or any(not 0 <= v['shift'] <= 30 for v in p['piece']):
             raise ValueError(f'Unsupported shift in {path}')
-        pts = torch.tensor(p['point']['int_vals'], dtype=torch.int64) * (1 << (self.input_shift - ps))
+        pts = torch.tensor(p['point']['int_vals'], dtype=torch.int64)
         if len(p['piece']) != pts.numel() + 1 or not torch.all(pts[1:] > pts[:-1]):
             raise ValueError(f'Invalid breakpoints in {path}')
-        self.register_buffer('points', pts)
+        comparison_shift = max(self.input_shift, point_shift)
+        self.input_alignment = comparison_shift - self.input_shift
+        self.register_buffer('points', pts << (comparison_shift - point_shift))
         self.register_buffer('k', torch.tensor([v['k'] for v in p['piece']], dtype=torch.int64))
         self.register_buffer('b', torch.tensor([v['b'] for v in p['piece']], dtype=torch.int64))
         self.register_buffer('shifts', torch.tensor([v['shift'] for v in p['piece']], dtype=torch.int64))
         self.register_buffer('count', torch.zeros((), dtype=torch.int64))
         self.register_buffer('outside', torch.zeros((), dtype=torch.int64))
+        self.register_buffer('input_saturated', torch.zeros((), dtype=torch.int64))
+
+    def stats(self):
+        return {'path': str(self.path), 'inputs': self.count.item(), 'outside': self.outside.item(),
+                'input_bits': self.input_bits, 'input_shift': self.input_shift,
+                'input_signed': self.input_signed,
+                'input_saturated': self.input_saturated.item()}
 
     def forward(self, x):
         self.count.add_(x.numel())
         self.outside.add_(((x < self.lo) | (x > self.hi)).sum())
-        # Bound integer conversion so extrapolation cannot overflow int64.
-        q = torch.round(x.clamp(-32768, 32768) * (1 << self.input_shift)).to(torch.int64)
-        idx = torch.searchsorted(self.points, q.contiguous(), right=False)
-        numerator = self.k[idx] * q + self.b[idx] * (1 << self.input_shift)
-        return torch.ldexp(numerator.to(torch.float32), -(self.shifts[idx] + self.input_shift).to(torch.int32))
+        rounded = torch.round(x * 2.0 ** self.input_shift)
+        self.input_saturated.add_(((rounded < self.input_min) | (rounded > self.input_max)).sum())
+        q = rounded.clamp(self.input_min, self.input_max).to(torch.int64)
+        # Compare at the finer scale so just-above-breakpoint inputs do not become ties.
+        aligned = q << self.input_alignment if self.input_alignment else q
+        idx = torch.searchsorted(self.points, aligned.contiguous(), right=False)
+        product = self.k[idx] * q
+        scaled_product = product >> self.input_shift if self.input_shift >= 0 else product << -self.input_shift
+        output = scaled_product + self.b[idx]
+        # The integer output inherits the selected segment's scale, including fractional results.
+        return torch.ldexp(output.to(torch.float32), -self.shifts[idx].to(torch.int32))
 
 
 # Paper (GQA-LUT Table 2) fixed-shift range reduction, matching
@@ -141,11 +168,12 @@ def lut_config(name, entries, bits, ln_entries=None, ln_bits=None):
     return entries, bits
 
 
-def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None):
+def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None, input_bits=8):
     luts = {}
     device = next(model.parameters()).device
     for name in MODE_PRIMITIVES[mode]:
-        luts[name] = IntegerPWL(name, *lut_config(name, entries, bits, ln_entries, ln_bits)).to(device)
+        luts[name] = IntegerPWL(name, *lut_config(name, entries, bits, ln_entries, ln_bits),
+                                input_bits=input_bits).to(device)
     count = 0
     def walk(module):
         nonlocal count

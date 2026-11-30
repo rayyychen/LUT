@@ -5,12 +5,13 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 PYTHON_BIN="${PYTHON_BIN:-python}"
-R=swin_imagenet/results
+INPUT_BITS="${INPUT_BITS:-8}"
+R="swin_imagenet/results/input${INPUT_BITS}"
 mkdir -p "$R/sweep" "$R/combinations" "$R/logs"
 
 run_eval() {  # output, then evaluate.py args
     local out=$1; shift
-    "$PYTHON_BIN" swin_imagenet/evaluate.py --huggingface --batch-size 32 --reuse --output "$out" "$@" \
+    "$PYTHON_BIN" swin_imagenet/evaluate.py --huggingface --batch-size 32 --reuse --input-bits "$INPUT_BITS" --output "$out" "$@" \
         > "$R/logs/$(basename "$out" .json).log" 2>&1
     echo "done $out ($(tail -n 1 "$R/logs/$(basename "$out" .json).log" | grep -o 'Reusing validated' || echo new))"
 }
@@ -48,10 +49,10 @@ fi
 echo "== [4/5] other Swin models (4 runs)"
 for model in swin_s swin_v2_t; do
     "$PYTHON_BIN" swin_imagenet/evaluate_other_swin.py --model "$model" --batch-size 8 \
-        > "$R/logs/other_${model}.log" 2>&1
+        --input-bits "$INPUT_BITS" > "$R/logs/other_${model}.log" 2>&1
     echo "done $model"
 done
 
 echo "== [5/5] summary and figures"
-"$PYTHON_BIN" swin_imagenet/summarize_results.py --plot --audit-primitives
+"$PYTHON_BIN" swin_imagenet/summarize_results.py --results "$R" --plot --audit-primitives
 echo "ALL DONE"
