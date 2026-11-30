@@ -15,7 +15,7 @@ from torchvision import models
 
 from compare_predictions import compare, load_run
 from evaluate import HuggingFaceImages, use_softmax
-from ops import ApproxGELU, ApproxLayerNorm, IntegerPWL, replace_modules
+from ops import LUT_ARITHMETIC, LUT_INPUT_BITS, ApproxGELU, ApproxLayerNorm, IntegerPWL, replace_modules
 
 
 HERE = Path(__file__).resolve().parent
@@ -28,6 +28,7 @@ def run_model(args, weights, dataset, fingerprint, mode, path):
                 'subset_first_n': args.max_images, 'device': args.device, 'batch_size': args.batch_size,
                 'torch': torch.__version__, 'torchvision': torchvision.__version__,
                 'entries': args.entries, 'bits': args.bits, 'ln_entries': 8, 'ln_bits': 8,
+                'input_bits': args.input_bits,
                 'mode': mode,
                 'source_sha256': {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
                                   for name in ('evaluate_other_swin.py', 'evaluate.py', 'ops.py')}}
@@ -56,7 +57,7 @@ def run_model(args, weights, dataset, fingerprint, mode, path):
             elif isinstance(module, nn.LayerNorm):
                 handles.append(module.register_forward_pre_hook(norm_hook))
     luts, softmax, replacements = replace_modules(model, mode, args.entries, args.bits,
-                                                 ln_entries=8, ln_bits=8)
+                                                 ln_entries=8, ln_bits=8, input_bits=args.input_bits)
     if mode == 'baseline':
         native = torch.nn.functional.softmax
         def tracked(x, dim=None, **kwargs):
@@ -97,8 +98,7 @@ def run_model(args, weights, dataset, fingerprint, mode, path):
         counts = {name: lut.count.item() for name, lut in luts.items()}
     if total != len(dataset) or any(v == 0 for v in counts.values()):
         raise RuntimeError('Incomplete inference or missing primitive calls')
-    stats = {name: {'path': str(lut.path), 'inputs': lut.count.item(), 'outside': lut.outside.item()}
-             for name, lut in luts.items()}
+    stats = {name: lut.stats() for name, lut in luts.items()}
     if any(s['outside'] != 0 for s in stats.values()):
         raise RuntimeError('LUT range violation after scaling/clamping')
     prediction_path = path.with_suffix('.predictions.csv')
@@ -109,7 +109,7 @@ def run_model(args, weights, dataset, fingerprint, mode, path):
     result = dict(metadata, top1_percent=100*correct1/total, top5_percent=100*correct5/total,
                   seconds=time.perf_counter()-start, module_replacements=replacements,
                   expected_module_counts=expected_modules, primitive_input_counts=counts, lut_stats=stats,
-                  arithmetic='Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled',
+                  arithmetic=LUT_ARITHMETIC,
                   lut_sha256={name: hashlib.sha256(lut.path.read_bytes()).hexdigest() for name, lut in luts.items()},
                   predictions_file=prediction_path.name,
                   predictions_sha256=hashlib.sha256(prediction_path.read_bytes()).hexdigest())
@@ -129,6 +129,7 @@ def main():
     p.add_argument('--model', choices=['swin_s', 'swin_b', 'swin_v2_t', 'swin_v2_s', 'swin_v2_b'], required=True)
     p.add_argument('--entries', type=int, choices=[8, 10, 12, 16], default=10)
     p.add_argument('--bits', type=int, choices=[8, 10, 12], default=8)
+    p.add_argument('--input-bits', type=int, choices=LUT_INPUT_BITS, default=8)
     p.add_argument('--batch-size', type=int, default=8)
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--device', default='cuda')
@@ -141,8 +142,8 @@ def main():
     torch.backends.cudnn.allow_tf32 = False
     weights = models.get_model_weights(args.model).IMAGENET1K_V1
     for name in ('gelu', 'exp', 'div'):
-        IntegerPWL(name, args.entries, args.bits)
-    IntegerPWL('rsqrt', 8, 8)
+        IntegerPWL(name, args.entries, args.bits, input_bits=args.input_bits)
+    IntegerPWL('rsqrt', 8, 8, input_bits=args.input_bits)
     from datasets import load_dataset
     ds = load_dataset('ILSVRC/imagenet-1k', data_files={'validation': 'data/validation-*.parquet'},
                       split='validation', verification_mode='no_checks')
@@ -151,7 +152,8 @@ def main():
     dataset = HuggingFaceImages(ds, weights.transforms())
     if args.max_images is not None:
         dataset = Subset(dataset, range(args.max_images))
-    output = args.output_dir or HERE / 'results' / 'other_swin' / args.model / f'e{args.entries}b{args.bits}'
+    output = (args.output_dir or HERE / 'results' / f'input{args.input_bits}' / 'other_swin' /
+              args.model / f'e{args.entries}b{args.bits}')
     if args.max_images is not None:
         output = output / f'smoke_{args.max_images}'
     output.mkdir(parents=True, exist_ok=True)

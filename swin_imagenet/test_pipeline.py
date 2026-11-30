@@ -164,6 +164,8 @@ class TestPipeline(unittest.TestCase):
             # Different settings or a stale source hash must not be silently reused.
             with self.assertRaisesRegex(ValueError, 'bits'):
                 self.run_evaluate(template, path, 'gelu', '--reuse', '--bits', '8')
+            with self.assertRaisesRegex(ValueError, 'input_bits'):
+                self.run_evaluate(template, path, 'gelu', '--reuse', '--input-bits', '10')
             stale = json.loads(first)
             stale['source_sha256']['ops.py'] = 'old'
             path.write_text(json.dumps(stale))

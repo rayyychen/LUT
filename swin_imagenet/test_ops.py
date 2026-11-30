@@ -13,12 +13,13 @@ class TestOps(unittest.TestCase):
         self.assertEqual(images[0], ('RGB', 42))
 
     def test_integer_affine(self):
-        lut = IntegerPWL('gelu')
-        x = torch.tensor([-3.0, -0.25, 0., 0.5, 3.0])
-        q = torch.round(x * 65536).long()
-        idx = torch.searchsorted(lut.points, q, right=False)
-        expected = (lut.k[idx].float() * (q.float() / 65536) + lut.b[idx].float()) * torch.pow(2., -lut.shifts[idx].float())
-        torch.testing.assert_close(lut(x), expected)
+        lut = IntegerPWL('gelu', input_bits=10)
+        self.assertEqual(lut.input_shift, 7)
+        # The 89/32 breakpoint selects the left piece. One input code above zero
+        # selects the right piece, where 94/64 truncates to 1 before adding -3.
+        torch.testing.assert_close(lut(torch.tensor([89 / 32, 1 / 64, 100.])),
+                                   torch.tensor([178 / 64, -2 / 128, 254 / 64]), rtol=0, atol=0)
+        self.assertEqual(lut.stats()['input_saturated'], 1)
 
     def test_scaled_primitives(self):
         x = torch.tensor([1e-5, .1, 1., 10., 1000.])

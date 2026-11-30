@@ -12,7 +12,8 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, models
 import torch.nn.functional as F
 
-from ops import MODE_PRIMITIVES, ApproxGELU, ApproxLayerNorm, IntegerPWL, lut_config, replace_modules
+from ops import (LUT_ARITHMETIC, LUT_INPUT_BITS, MODE_PRIMITIVES, ApproxGELU, ApproxLayerNorm,
+                 IntegerPWL, lut_config, replace_modules)
 
 HERE = Path(__file__).resolve().parent
 
@@ -22,15 +23,19 @@ def current_sources():
 
 
 def expected_luts(args):
-    return {name: hashlib.sha256(IntegerPWL(name, *lut_config(name, args.entries, args.bits, args.ln_entries,
-                                                              args.ln_bits)).path.read_bytes()).hexdigest()
-            for name in MODE_PRIMITIVES[args.mode]}
+    hashes = {}
+    for name in MODE_PRIMITIVES[args.mode]:
+        entries, bits = lut_config(name, args.entries, args.bits, args.ln_entries, args.ln_bits)
+        lut = IntegerPWL(name, entries, bits, input_bits=args.input_bits)
+        hashes[name] = hashlib.sha256(lut.path.read_bytes()).hexdigest()
+    return hashes
 
 
 def check_existing(args):
     """Validate an existing output for reuse; refuse stale or mismatched results."""
     result = json.loads(args.output.read_text())
     expected = {'mode': args.mode, 'entries': args.entries, 'bits': args.bits,
+                'input_bits': args.input_bits,
                 'ln_entries': args.ln_entries if args.ln_entries is not None else args.entries,
                 'ln_bits': args.ln_bits if args.ln_bits is not None else args.bits,
                 'batch_size': args.batch_size, 'subset_first_n': args.max_images,
@@ -79,6 +84,8 @@ def main():
     parser.add_argument('--mode', choices=['baseline', 'gelu', 'softmax', 'layernorm', 'gelu_softmax', 'all'], required=True)
     parser.add_argument('--entries', type=int, choices=[8, 10, 12, 16], default=8)
     parser.add_argument('--bits', type=int, choices=[8, 10, 12], default=8)
+    parser.add_argument('--input-bits', type=int, choices=LUT_INPUT_BITS, default=8,
+                        help='LUT input width, independent of --bits')
     parser.add_argument('--ln-entries', type=int, choices=[8, 10, 12, 16], help='Independent rsqrt entries; defaults to --entries')
     parser.add_argument('--ln-bits', type=int, choices=[8, 10, 12], help='Independent rsqrt bits; defaults to --bits')
     parser.add_argument('--save-predictions', action='store_true', help='Save ordered top-5 predictions beside output JSON')
@@ -129,7 +136,7 @@ def main():
     model = models.swin_t(weights=weights).to(args.device).eval()
     luts, softmax, replacements = replace_modules(
         model, args.mode, args.entries, args.bits, ln_entries=args.ln_entries,
-        ln_bits=args.ln_bits)
+        ln_bits=args.ln_bits, input_bits=args.input_bits)
     correct1 = correct5 = total = 0
     prediction_rows = []
     start = time.perf_counter()
@@ -150,7 +157,7 @@ def main():
                 print(f'{args.mode}: {total}/{len(dataset)} top1={100*correct1/total:.3f}%', flush=True)
     if softmax is not None and softmax.total.item() == 0:
         raise RuntimeError('Softmax replacement was not called')
-    stats = {name: {'path': str(lut.path), 'inputs': lut.count.item(), 'outside': lut.outside.item()} for name, lut in luts.items()}
+    stats = {name: lut.stats() for name, lut in luts.items()}
     result = {'mode': args.mode, 'model': 'torchvision swin_t IMAGENET1K_V1', 'weights_url': weights.url,
               'data': data_description, 'image_count': total, 'subset_first_n': args.max_images,
               'top1_percent': 100*correct1/total, 'top5_percent': 100*correct5/total,
@@ -160,7 +167,8 @@ def main():
     result.update(dataset_fingerprint=dataset_fingerprint, preprocessing=repr(weights.transforms()),
                   ln_entries=args.ln_entries if args.ln_entries is not None else args.entries,
                   ln_bits=args.ln_bits if args.ln_bits is not None else args.bits,
-                  gelu_policy='LUT on [-4,4]; 0 below, identity above', arithmetic='Q16/int64 LUT cores; FP32 surrounding arithmetic; TF32 disabled',
+                  gelu_policy='LUT on [-4,4]; 0 below, identity above', arithmetic=LUT_ARITHMETIC,
+                  input_bits=args.input_bits,
                   lut_sha256={name: hashlib.sha256(lut.path.read_bytes()).hexdigest() for name, lut in luts.items()})
     import torchvision
     result['torchvision'] = torchvision.__version__
