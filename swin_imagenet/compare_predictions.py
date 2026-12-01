@@ -72,8 +72,11 @@ def main():
     runs = {}
     for path in args.runs:
         result, rows = load_run(path)
-        runs[(result['mode'], result['entries'], result['bits'])] = (result, rows)
+        fixed_operators = tuple(result.get('fixed_operators', []))
+        runs[(result['mode'], result['entries'], result['bits'], fixed_operators)] = (result, rows)
         comparison = compare(baseline, baseline_rows, result, rows)
+        if fixed_operators:
+            comparison['fixed_operators'] = list(fixed_operators)
         comparison['result_file'] = str(path)
         comparisons.append(comparison)
         print(f"{path.stem}: top1={result['top1_percent']:.3f}% drop={comparison['top1_drop_pp']:.3f} pp; "
@@ -81,14 +84,15 @@ def main():
               f"wrong->correct={comparison['top1_transitions']['wrong_to_correct']}")
     # Effect of adding LayerNorm on top of GELU+softmax with identical GELU/exp/div tables.
     increments = {}
-    for (mode, entries, bits), (before, before_rows) in sorted(runs.items()):
-        after = runs.get(('all', entries, bits))
+    for (mode, entries, bits, fixed_operators), (before, before_rows) in sorted(runs.items()):
+        after = runs.get(('all', entries, bits, fixed_operators))
         if mode != 'gelu_softmax' or after is None:
             continue
         for primitive, checksum in before['lut_sha256'].items():
             if after[0]['lut_sha256'].get(primitive) != checksum:
                 raise ValueError(f'Incremental comparison changed an existing LUT: {primitive}')
-        increments[f'add_layernorm_e{entries}b{bits}'] = compare(before, before_rows, *after)
+        suffix = ''.join(f'_fixed_{name}' for name in fixed_operators)
+        increments[f'add_layernorm_e{entries}b{bits}{suffix}'] = compare(before, before_rows, *after)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({'baseline': str(args.baseline), 'image_count': baseline['image_count'],
                                       'comparisons': comparisons, 'incremental_comparisons': increments}, indent=2) + '\n')

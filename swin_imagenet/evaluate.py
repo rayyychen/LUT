@@ -12,6 +12,7 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, models
 import torch.nn.functional as F
 
+from fixed_ops import FIXED_INTERMEDIATE_BITS, FIXED_OPERATOR_BITS, FixedLayerNorm, FixedSoftmax
 from ops import (LUT_ARITHMETIC, LUT_INPUT_BITS, MODE_PRIMITIVES, ApproxGELU, ApproxLayerNorm,
                  IntegerPWL, lut_config, replace_modules)
 
@@ -19,7 +20,8 @@ HERE = Path(__file__).resolve().parent
 
 
 def current_sources():
-    return {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in ('evaluate.py', 'ops.py')}
+    names = ('evaluate.py', 'ops.py', 'fixed_ops.py')
+    return {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in names}
 
 
 def expected_luts(args):
@@ -41,6 +43,8 @@ def check_existing(args):
                 'batch_size': args.batch_size, 'subset_first_n': args.max_images,
                 'source_sha256': current_sources(), 'lut_sha256': expected_luts(args)}
     stale = [key for key, value in expected.items() if result.get(key) != value]
+    if result.get('fixed_operators', []) != args.fixed_operators:
+        stale.append('fixed_operators')
     if args.save_predictions:
         if 'predictions_file' not in result:
             stale.append('predictions_file')
@@ -86,6 +90,8 @@ def main():
     parser.add_argument('--bits', type=int, choices=[8, 10, 12], default=8)
     parser.add_argument('--input-bits', type=int, choices=LUT_INPUT_BITS, default=8,
                         help='LUT input width, independent of --bits')
+    parser.add_argument('--fixed-operators', nargs='+', choices=['softmax', 'layernorm'], default=[],
+                        help='Use 16-bit operator inputs and integer intermediates for the named replacements')
     parser.add_argument('--ln-entries', type=int, choices=[8, 10, 12, 16], help='Independent rsqrt entries; defaults to --entries')
     parser.add_argument('--ln-bits', type=int, choices=[8, 10, 12], help='Independent rsqrt bits; defaults to --bits')
     parser.add_argument('--save-predictions', action='store_true', help='Save ordered top-5 predictions beside output JSON')
@@ -98,6 +104,10 @@ def main():
     args = parser.parse_args()
     if args.batch_size < 1 or args.workers < 0 or (args.max_images is not None and args.max_images < 1):
         parser.error('batch size and max images must be positive; workers must be nonnegative')
+    args.fixed_operators = sorted(set(args.fixed_operators))
+    fixed_primitives = {'softmax': 'exp', 'layernorm': 'rsqrt'}
+    if any(fixed_primitives[name] not in MODE_PRIMITIVES[args.mode] for name in args.fixed_operators):
+        parser.error('--fixed-operators must name replacements enabled by --mode')
     if args.reuse and args.output.exists():
         check_existing(args)
         print(f'Reusing validated {args.output}', flush=True)
@@ -136,7 +146,7 @@ def main():
     model = models.swin_t(weights=weights).to(args.device).eval()
     luts, softmax, replacements = replace_modules(
         model, args.mode, args.entries, args.bits, ln_entries=args.ln_entries,
-        ln_bits=args.ln_bits, input_bits=args.input_bits)
+        ln_bits=args.ln_bits, input_bits=args.input_bits, fixed_operators=args.fixed_operators)
     correct1 = correct5 = total = 0
     prediction_rows = []
     start = time.perf_counter()
@@ -185,6 +195,17 @@ def main():
     if softmax is not None:
         result['softmax_tail_count'] = softmax.tail.item()
         result['softmax_input_count'] = softmax.total.item()
+    if args.fixed_operators:
+        result['fixed_operators'] = args.fixed_operators
+        result['fixed_operator_input_bits'] = FIXED_OPERATOR_BITS
+        result['fixed_intermediate_bits'] = FIXED_INTERMEDIATE_BITS
+        result['fixed_operator_stats'] = {}
+        if isinstance(softmax, FixedSoftmax):
+            result['fixed_operator_stats']['softmax'] = softmax.fixed_stats()
+        if 'layernorm' in args.fixed_operators:
+            result['fixed_operator_stats']['layernorm'] = {
+                name: module.fixed_stats() for name, module in model.named_modules()
+                if isinstance(module, FixedLayerNorm)}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     if args.save_predictions:
         prediction_path = args.output.with_suffix('.predictions.csv')

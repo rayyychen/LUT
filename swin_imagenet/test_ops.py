@@ -3,6 +3,7 @@ import torch
 from torch import nn
 from ops import IntegerPWL, ApproxSoftmax, ApproxLayerNorm, scaled_positive, replace_modules
 from evaluate import HuggingFaceImages
+from fixed_ops import FixedLayerNorm, FixedSoftmax, scaled_positive_fixed
 from PIL import Image
 
 
@@ -34,6 +35,49 @@ class TestOps(unittest.TestCase):
         torch.testing.assert_close(softmax(x), x.softmax(-1), rtol=.12, atol=.003)
         norm = nn.LayerNorm(49)
         torch.testing.assert_close(ApproxLayerNorm(norm, IntegerPWL('rsqrt'))(x), norm(x), rtol=.04, atol=.005)
+
+    def test_fixed_range_reduction_matches_lut_across_shift_boundaries(self):
+        for kind in ('div', 'rsqrt'):
+            lut = IntegerPWL(kind)
+            codes = torch.tensor([168, 1 << 22, 1 << 23, (4 << 24) - 4, 4 << 24, 32 << 24, 64 << 24])
+            values, shifts = scaled_positive_fixed(lut, codes, 24, kind)
+            actual = torch.ldexp(values.to(torch.float32), -shifts.to(torch.int32))
+            expected = scaled_positive(lut, codes.to(torch.float32) * 2.0 ** -24, kind)
+            torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+            # One 24-bit fractional step below 4 is below the boundary, even
+            # though converting that input to FP32 would round it up to 4.
+            below, below_shift = scaled_positive_fixed(lut, codes[4:5] - 1, 24, kind)
+            self.assertEqual((below.item(), below_shift.item()), (values[3].item(), shifts[3].item()))
+
+    def test_fixed_softmax_preserves_mask_and_row_sum(self):
+        x = torch.tensor([[0., -1., -2., -100.], [3., 1., -7., -torch.inf],
+                          [-torch.inf, -torch.inf, -torch.inf, -torch.inf]])
+        exp, div = IntegerPWL('exp', 16, 10), IntegerPWL('div', 16, 10)
+        result = FixedSoftmax(exp, div)(x)
+        expected = ApproxSoftmax(exp, div)(x[:2])
+        torch.testing.assert_close(result[:2], expected, rtol=0, atol=1e-6)
+        torch.testing.assert_close(result[:2].sum(-1), torch.ones(2), rtol=.03, atol=0)
+        self.assertEqual(result[:, -1].tolist(), [0., 0., 0.])
+        self.assertEqual(result[2].tolist(), [0., 0., 0., 0.])
+
+    def test_fixed_layernorm_preserves_epsilon_and_handles_wide_accumulation(self):
+        norm = nn.LayerNorm(1536)
+        with torch.no_grad():
+            norm.weight.fill_(1.25)
+            norm.bias.fill_(-.5)
+        rsqrt = IntegerPWL('rsqrt')
+        fixed = FixedLayerNorm(norm, rsqrt)
+        x = torch.zeros(2, 1536)
+        x[1, ::2] = -.03125
+        x[1, 1::2] = .03125
+        self.assertEqual(fixed.epsilon, 168)
+        torch.testing.assert_close(fixed(x), ApproxLayerNorm(norm, rsqrt)(x), rtol=0, atol=2e-4)
+        extreme = torch.full((1, 1536), -511.)
+        extreme[:, ::2] = 511.
+        # This exceeds the existing rsqrt table's range-reduction envelope. Its integer
+        # accumulator still computes the variance without wrapping to a negative value.
+        self.assertTrue(torch.isfinite(fixed(extreme)).all())
+        self.assertEqual(rsqrt.stats()['outside'], 1)
 
     def test_replace(self):
         m = nn.Sequential(nn.Linear(4, 4), nn.GELU(), nn.LayerNorm(4))

@@ -12,6 +12,22 @@ LUT_INPUT_BITS = (8, 10)
 LUT_ARITHMETIC = 'Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary'
 
 
+def rounded_right_shift(value, shift):
+    """Round integer division by a power of two to nearest, ties to even."""
+    lower = value >> shift
+    remainder = value - (lower << shift)
+    half = 1 << (shift - 1)
+    return lower + ((remainder > half) | ((remainder == half) & ((lower & 1) != 0)))
+
+
+def rescale(value, shift):
+    """Multiply integer codes by 2**shift, rounding only when shrinking."""
+    if isinstance(shift, int):
+        return value << shift if shift >= 0 else rounded_right_shift(value, -shift)
+    shrunk = rounded_right_shift(value, (-shift).clamp_min(1))
+    return torch.where(shift < 0, shrunk, value << shift.clamp_min(0))
+
+
 class IntegerPWL(nn.Module):
     """Fixed-point input and NQA-LUT multiply-shift-add with a scaled integer result."""
     def __init__(self, name, entries=8, bits=8, *, input_bits=8):
@@ -58,9 +74,22 @@ class IntegerPWL(nn.Module):
                 'input_saturated': self.input_saturated.item()}
 
     def forward(self, x):
-        self.count.add_(x.numel())
         self.outside.add_(((x < self.lo) | (x > self.hi)).sum())
         rounded = torch.round(x * 2.0 ** self.input_shift)
+        output, shift = self._evaluate_codes(rounded)
+        return torch.ldexp(output.to(torch.float32), -shift.to(torch.int32))
+
+    def forward_fixed(self, x, fraction_bits, range_shift=0):
+        scale = 1 << fraction_bits
+        lo, hi = round(self.lo * scale), round(self.hi * scale)
+        if isinstance(range_shift, torch.Tensor):
+            lo = rescale(x.new_tensor(lo), range_shift)
+            hi = rescale(x.new_tensor(hi), range_shift)
+        self.outside.add_(((x < lo) | (x > hi)).sum())
+        return self._evaluate_codes(rescale(x, self.input_shift - fraction_bits - range_shift))
+
+    def _evaluate_codes(self, rounded):
+        self.count.add_(rounded.numel())
         self.input_saturated.add_(((rounded < self.input_min) | (rounded > self.input_max)).sum())
         q = rounded.clamp(self.input_min, self.input_max).to(torch.int64)
         # Compare at the finer scale so just-above-breakpoint inputs do not become ties.
@@ -68,9 +97,8 @@ class IntegerPWL(nn.Module):
         idx = torch.searchsorted(self.points, aligned.contiguous(), right=False)
         product = self.k[idx] * q
         scaled_product = product >> self.input_shift if self.input_shift >= 0 else product << -self.input_shift
-        output = scaled_product + self.b[idx]
         # The integer output inherits the selected segment's scale, including fractional results.
-        return torch.ldexp(output.to(torch.float32), -self.shifts[idx].to(torch.int32))
+        return scaled_product + self.b[idx], self.shifts[idx]
 
 
 # Paper (GQA-LUT Table 2) fixed-shift range reduction, matching
@@ -168,7 +196,15 @@ def lut_config(name, entries, bits, ln_entries=None, ln_bits=None):
     return entries, bits
 
 
-def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None, input_bits=8):
+def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None, input_bits=8,
+                    fixed_operators=()):
+    layernorm_type, softmax_type = ApproxLayerNorm, ApproxSoftmax
+    if fixed_operators:
+        from fixed_ops import FixedLayerNorm, FixedSoftmax
+        if 'layernorm' in fixed_operators:
+            layernorm_type = FixedLayerNorm
+        if 'softmax' in fixed_operators:
+            softmax_type = FixedSoftmax
     luts = {}
     device = next(model.parameters()).device
     for name in MODE_PRIMITIVES[mode]:
@@ -182,7 +218,7 @@ def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None
                 setattr(module, name, ApproxGELU(luts['gelu']))
                 count += 1
             elif 'rsqrt' in luts and isinstance(child, nn.LayerNorm):
-                setattr(module, name, ApproxLayerNorm(child, luts['rsqrt']))
+                setattr(module, name, layernorm_type(child, luts['rsqrt']))
                 count += 1
             else:
                 walk(child)
@@ -193,5 +229,5 @@ def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None
         raise RuntimeError('No LayerNorm modules replaced')
     if mode in ('gelu', 'layernorm') and not count:
         raise RuntimeError(f'No {mode} modules replaced')
-    softmax = ApproxSoftmax(luts['exp'], luts['div']).to(device) if 'exp' in luts else None
+    softmax = softmax_type(luts['exp'], luts['div']).to(device) if 'exp' in luts else None
     return luts, softmax, count

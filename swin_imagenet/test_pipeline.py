@@ -172,6 +172,28 @@ class TestPipeline(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'source_sha256'):
                 self.run_evaluate(template, path, 'gelu', '--reuse')
 
+    def test_fixed_operator_selection_and_paired_evaluation(self):
+        torch.manual_seed(6)
+        template = models.swin_t(weights=None).eval()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.run_evaluate(template, root / 'control.json', 'all')
+            control, control_rows = load_run(root / 'control.json')
+            for operators in (('softmax',), ('layernorm',), ('softmax', 'layernorm')):
+                with self.subTest(operators=operators):
+                    path = root / ('-'.join(operators) + '.json')
+                    self.run_evaluate(template, path, 'all', '--fixed-operators', *operators)
+                    result, rows = load_run(path)
+                    self.assertEqual(result['fixed_operators'], sorted(operators))
+                    self.assertEqual(result['replacement_counts'], control['replacement_counts'])
+                    self.assertEqual(result['fixed_operator_input_bits'], 16)
+                    self.assertEqual(result['fixed_intermediate_bits'], 64)
+                    self.assertEqual(result['lut_sha256'], control['lut_sha256'])
+                    self.assertEqual(set(result['fixed_operator_stats']), set(operators))
+                    self.assertEqual(compare(control, control_rows, result, rows)['top1_percent'], result['top1_percent'])
+                    with self.assertRaisesRegex(ValueError, 'fixed_operators'):
+                        self.run_evaluate(template, path, 'all', '--reuse')
+
     def test_distribution_command_counts_complete_random_image_subset(self):
         torch.manual_seed(5)
         template = models.swin_t(weights=None).eval()
