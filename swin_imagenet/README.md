@@ -40,7 +40,7 @@ INPUT_BITS=8 bash swin_imagenet/run_all.sh
 INPUT_BITS=10 bash swin_imagenet/run_all.sh
 ```
 
-Runs and logs go to `results/input8/` or `results/input10/`. The results at the top level of `results/` are from the earlier Q16 experiment. The script is restartable: `evaluate.py --reuse` keeps an existing output only if its settings, `evaluate.py`/`ops.py` hashes, LUT file hashes and prediction checksum match. A single run:
+Runs and logs go to `results/input8/` or `results/input10/`. Use those folders for the valid LUT results and the unmodified FP32 baseline. The top-level results are an archive of the earlier Q16 implementation. The script is restartable. `evaluate.py --reuse` keeps an existing output only if its settings, source hashes, LUT file hashes and prediction checksum match. To run one configuration, use the command below.
 
 ```bash
 python swin_imagenet/evaluate.py --huggingface --mode softmax --entries 10 --bits 8 --input-bits 10 --batch-size 32 --output /tmp/softmax_e10b8_input10.json
@@ -48,7 +48,51 @@ python swin_imagenet/evaluate.py --huggingface --mode softmax --entries 10 --bit
 
 Modes: `baseline`, `gelu`, `softmax`, `layernorm`, `gelu_softmax`, `all`. Options: `--entries {8,10,12,16}`, `--bits {8,10,12}`, `--ln-entries/--ln-bits` (independent rsqrt table), `--save-predictions` (ordered top-5 CSV beside the JSON), `--reuse`.
 
-Tests (CPU, no downloads, random weights):
+### Integer Softmax and LayerNorm prototype
+
+For Swin-T, `--fixed-operators softmax`, `--fixed-operators layernorm`, and
+`--fixed-operators softmax layernorm` select the integer interiors independently.
+With `--mode all`, omitting the flag gives the LUT-core-only control with the same
+three operator replacements. Use new output paths for these runs.
+
+```bash
+python swin_imagenet/evaluate.py --huggingface --mode all --entries 16 --bits 10 \
+  --ln-entries 8 --ln-bits 10 --input-bits 8 --fixed-operators softmax layernorm \
+  --save-predictions --output swin_imagenet/results/rsqrt_b10/input8/fixed_both.json
+```
+
+The prototype quantizes the FP32 operator inputs to signed 16-bit with seven
+fractional bits for Softmax and six for LayerNorm. Both paths use int64
+intermediates, including LUT range reduction and integer rescaling. LayerNorm
+stores variance and epsilon at 24 fractional bits and quantizes its affine
+parameters to signed 16-bit once. The operator outputs are converted to FP32.
+Results record input saturation, Softmax row-sum error and the LayerNorm scales.
+
+### Swin-T experiment plan
+
+Use the full 50,000-image ImageNet-1K validation set, with the same weights,
+transforms and batch size for each run. Record Top-1, Top-5 and per-image
+predictions. Store the new runs under `results/rsqrt_b10/`.
+
+| Runs | GELU / EXP / DIV | RSQRT | LUT input width | Integer interiors |
+|---|---|---|---|---|
+| 4 combination reruns | `e10b8` and `e16b10` | Native LayerNorm | 8 and 10 bit | Neither |
+| 4 full-replacement reruns | `e10b8` and `e16b10` | `e8b10` | 8 and 10 bit | Neither |
+| 1 matched RSQRT control | `e16b10` | `e8b8` | 8 bit | Neither |
+| 1 larger RSQRT candidate | `e16b10` | `e12b10` | 8 bit | Neither |
+| 3 full-replacement integer runs | `e16b10` | `e8b10` | 8 bit | Softmax only, LayerNorm only, both |
+
+With 8-bit LUT inputs, `e16b10` had the highest Top-1 among the tested 10-bit
+coefficient tables for GELU and Softmax in the single-operator sweep. For
+LayerNorm, `e12b10` scored 81.442% and `e8b10` scored 81.438%, a difference of
+two net images. Use the smaller RSQRT table for the integer prototype and test
+the effect of four more segments in the LUT-core configuration.
+
+Use the saved unmodified FP32 Swin-T score to report the total change.
+Use the matching full-replacement runs to measure the effect of the RSQRT
+table and the additional change from integerizing each operator.
+
+Run the CPU tests with random weights using the command below.
 
 ```bash
 python -m unittest discover -s swin_imagenet -p 'test*.py' -v
