@@ -1,0 +1,88 @@
+{
+  "mode": "all",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.416,
+  "top5_percent": 95.78,
+  "seconds": 304.83827925589867,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 16,
+  "bits": 10,
+  "module_replacements": 41,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e16b10/qpwl_e16b10.json",
+      "inputs": 286003200000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 7,
+      "input_signed": true,
+      "input_saturated": 163779367
+    },
+    "exp": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e16b10/qpwl_e16b10.json",
+      "inputs": 109485600000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 6,
+      "input_signed": true,
+      "input_saturated": 0
+    },
+    "div": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e16b10/qpwl_e16b10.json",
+      "inputs": 2234400000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 8,
+      "input_signed": false,
+      "input_saturated": 649821
+    },
+    "rsqrt": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e8b10/qpwl_e8b10.json",
+      "inputs": 1122100000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 8,
+      "input_signed": false,
+      "input_saturated": 7554
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 8,
+  "ln_bits": 10,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "input_bits": 10,
+  "lut_sha256": {
+    "gelu": "eea0a4700af53deb84e5f3beff6a18914a63e6d501ad8b305a6b37f957fb4447",
+    "exp": "4f9e47e5b47dff49b43dd2d5ea3e584a7ef769e2f8df454872ea584a94d1d71a",
+    "div": "f4e765cee8186ef8367cd557d98948b2839743599c4845282553f812595a7dfc",
+    "rsqrt": "4a6a59df6aa79679db220cf15f8e9e0b0e5cd2b7d07cf5c3abe7f2e1e82d5f16"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "4a9fd4d8bd4052d5b446a14bf925a0899f8bcb3889a20427d0aee19b94c2744f",
+    "ops.py": "cc98bef92264f11df785e849720298ccb157f868dcf93ddcaa7b3f0982229770",
+    "fixed_ops.py": "a8bb4a9ace57e9783908ccea22e4e5dd7bfeaa679a98f56d068d210151db2551"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 29,
+    "softmax_function_override": true
+  },
+  "gelu_raw_tail_counts": {
+    "negative": 11703128175,
+    "positive": 163223639,
+    "inputs": 286003200000
+  },
+  "softmax_tail_count": 22280821824,
+  "softmax_input_count": 109485600000,
+  "predictions_file": "all_e16b10_rsqrt_e8b10.predictions.csv",
+  "predictions_sha256": "7c8c151b162fbdeba551a372f4d0148b9c2b704aa27a29ad659d6d47d430d7d8"
+}

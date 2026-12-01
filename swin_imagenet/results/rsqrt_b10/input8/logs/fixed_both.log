@@ -1,0 +1,389 @@
+all: 640/50000 top1=81.406%
+all: 1280/50000 top1=81.719%
+all: 1920/50000 top1=81.667%
+all: 2560/50000 top1=82.227%
+all: 3200/50000 top1=81.844%
+all: 3840/50000 top1=81.953%
+all: 4480/50000 top1=81.786%
+all: 5120/50000 top1=81.543%
+all: 5760/50000 top1=81.632%
+all: 6400/50000 top1=81.656%
+all: 7040/50000 top1=81.790%
+all: 7680/50000 top1=81.784%
+all: 8320/50000 top1=81.815%
+all: 8960/50000 top1=81.685%
+all: 9600/50000 top1=81.698%
+all: 10240/50000 top1=81.768%
+all: 10880/50000 top1=81.866%
+all: 11520/50000 top1=81.649%
+all: 12160/50000 top1=81.521%
+all: 12800/50000 top1=81.523%
+all: 13440/50000 top1=81.503%
+all: 14080/50000 top1=81.562%
+all: 14720/50000 top1=81.712%
+all: 15360/50000 top1=81.641%
+all: 16000/50000 top1=81.556%
+all: 16640/50000 top1=81.562%
+all: 17280/50000 top1=81.568%
+all: 17920/50000 top1=81.518%
+all: 18560/50000 top1=81.455%
+all: 19200/50000 top1=81.562%
+all: 19840/50000 top1=81.502%
+all: 20480/50000 top1=81.523%
+all: 21120/50000 top1=81.430%
+all: 21760/50000 top1=81.452%
+all: 22400/50000 top1=81.455%
+all: 23040/50000 top1=81.363%
+all: 23680/50000 top1=81.339%
+all: 24320/50000 top1=81.332%
+all: 24960/50000 top1=81.314%
+all: 25600/50000 top1=81.242%
+all: 26240/50000 top1=81.246%
+all: 26880/50000 top1=81.157%
+all: 27520/50000 top1=81.195%
+all: 28160/50000 top1=81.154%
+all: 28800/50000 top1=81.146%
+all: 29440/50000 top1=81.138%
+all: 30080/50000 top1=81.190%
+all: 30720/50000 top1=81.237%
+all: 31360/50000 top1=81.295%
+all: 32000/50000 top1=81.347%
+all: 32640/50000 top1=81.388%
+all: 33280/50000 top1=81.343%
+all: 33920/50000 top1=81.368%
+all: 34560/50000 top1=81.395%
+all: 35200/50000 top1=81.381%
+all: 35840/50000 top1=81.387%
+all: 36480/50000 top1=81.453%
+all: 37120/50000 top1=81.447%
+all: 37760/50000 top1=81.435%
+all: 38400/50000 top1=81.409%
+all: 39040/50000 top1=81.440%
+all: 39680/50000 top1=81.429%
+all: 40320/50000 top1=81.436%
+all: 40960/50000 top1=81.458%
+all: 41600/50000 top1=81.469%
+all: 42240/50000 top1=81.491%
+all: 42880/50000 top1=81.469%
+all: 43520/50000 top1=81.484%
+all: 44160/50000 top1=81.440%
+all: 44800/50000 top1=81.446%
+all: 45440/50000 top1=81.430%
+all: 46080/50000 top1=81.432%
+all: 46720/50000 top1=81.393%
+all: 47360/50000 top1=81.366%
+all: 48000/50000 top1=81.375%
+all: 48640/50000 top1=81.336%
+all: 49280/50000 top1=81.372%
+all: 49920/50000 top1=81.394%
+all: 50000/50000 top1=81.402%
+{
+  "mode": "all",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.402,
+  "top5_percent": 95.708,
+  "seconds": 582.362869707169,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 16,
+  "bits": 10,
+  "module_replacements": 41,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e16b10/qpwl_e16b10.json",
+      "inputs": 286003200000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 5,
+      "input_signed": true,
+      "input_saturated": 165372033
+    },
+    "exp": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e16b10/qpwl_e16b10.json",
+      "inputs": 109485600000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 4,
+      "input_signed": true,
+      "input_saturated": 0
+    },
+    "div": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e16b10/qpwl_e16b10.json",
+      "inputs": 2234400000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 6,
+      "input_signed": false,
+      "input_saturated": 2591797
+    },
+    "rsqrt": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e8b10/qpwl_e8b10.json",
+      "inputs": 1122100000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 6,
+      "input_signed": false,
+      "input_saturated": 29325
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 8,
+  "ln_bits": 10,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "input_bits": 8,
+  "lut_sha256": {
+    "gelu": "eea0a4700af53deb84e5f3beff6a18914a63e6d501ad8b305a6b37f957fb4447",
+    "exp": "4f9e47e5b47dff49b43dd2d5ea3e584a7ef769e2f8df454872ea584a94d1d71a",
+    "div": "f4e765cee8186ef8367cd557d98948b2839743599c4845282553f812595a7dfc",
+    "rsqrt": "4a6a59df6aa79679db220cf15f8e9e0b0e5cd2b7d07cf5c3abe7f2e1e82d5f16"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "4a9fd4d8bd4052d5b446a14bf925a0899f8bcb3889a20427d0aee19b94c2744f",
+    "ops.py": "cc98bef92264f11df785e849720298ccb157f868dcf93ddcaa7b3f0982229770",
+    "fixed_ops.py": "a8bb4a9ace57e9783908ccea22e4e5dd7bfeaa679a98f56d068d210151db2551"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 29,
+    "softmax_function_override": true
+  },
+  "gelu_raw_tail_counts": {
+    "negative": 11716067960,
+    "positive": 163135364,
+    "inputs": 286003200000
+  },
+  "softmax_tail_count": 22244595047,
+  "softmax_input_count": 109485600000,
+  "fixed_operators": [
+    "layernorm",
+    "softmax"
+  ],
+  "fixed_operator_input_bits": 16,
+  "fixed_intermediate_bits": 64,
+  "fixed_operator_stats": {
+    "softmax": {
+      "input_fraction_bits": 7,
+      "inputs": 109485600000,
+      "input_saturated": 0,
+      "exp_fraction_bits": 15,
+      "rows": 2234400000,
+      "mean_row_sum_abs_error": 0.004970379160402007,
+      "max_row_sum_abs_error": 0.026476144790649414
+    },
+    "layernorm": {
+      "features.0.2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.1.0.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.1.0.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.1.1.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.1.1.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.2.norm": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.3.0.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.3.0.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.3.1.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.3.1.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.4.norm": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.5.0.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.0.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.1.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.1.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.2.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.2.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.3.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.3.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.4.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.4.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.5.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.5.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.6.norm": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.7.0.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 0
+      },
+      "features.7.0.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 0
+      },
+      "features.7.1.norm1": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 0
+      },
+      "features.7.1.norm2": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 0
+      },
+      "norm": {
+        "input_fraction_bits": 6,
+        "variance_fraction_bits": 24,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 0
+      }
+    }
+  },
+  "predictions_file": "fixed_both.predictions.csv",
+  "predictions_sha256": "4e9a7f881d07a1f199a2cee7c363d7fa9f5839ea73bfb3098efb15b497ac1cc0"
+}

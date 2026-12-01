@@ -1,0 +1,167 @@
+all: 640/50000 top1=80.781%
+all: 1280/50000 top1=81.406%
+all: 1920/50000 top1=81.510%
+all: 2560/50000 top1=82.188%
+all: 3200/50000 top1=81.875%
+all: 3840/50000 top1=81.953%
+all: 4480/50000 top1=81.763%
+all: 5120/50000 top1=81.445%
+all: 5760/50000 top1=81.667%
+all: 6400/50000 top1=81.703%
+all: 7040/50000 top1=81.818%
+all: 7680/50000 top1=81.771%
+all: 8320/50000 top1=81.839%
+all: 8960/50000 top1=81.763%
+all: 9600/50000 top1=81.760%
+all: 10240/50000 top1=81.807%
+all: 10880/50000 top1=81.921%
+all: 11520/50000 top1=81.753%
+all: 12160/50000 top1=81.645%
+all: 12800/50000 top1=81.648%
+all: 13440/50000 top1=81.637%
+all: 14080/50000 top1=81.697%
+all: 14720/50000 top1=81.827%
+all: 15360/50000 top1=81.738%
+all: 16000/50000 top1=81.669%
+all: 16640/50000 top1=81.671%
+all: 17280/50000 top1=81.678%
+all: 17920/50000 top1=81.646%
+all: 18560/50000 top1=81.584%
+all: 19200/50000 top1=81.672%
+all: 19840/50000 top1=81.613%
+all: 20480/50000 top1=81.611%
+all: 21120/50000 top1=81.496%
+all: 21760/50000 top1=81.535%
+all: 22400/50000 top1=81.545%
+all: 23040/50000 top1=81.458%
+all: 23680/50000 top1=81.427%
+all: 24320/50000 top1=81.419%
+all: 24960/50000 top1=81.402%
+all: 25600/50000 top1=81.320%
+all: 26240/50000 top1=81.326%
+all: 26880/50000 top1=81.243%
+all: 27520/50000 top1=81.261%
+all: 28160/50000 top1=81.211%
+all: 28800/50000 top1=81.205%
+all: 29440/50000 top1=81.199%
+all: 30080/50000 top1=81.237%
+all: 30720/50000 top1=81.276%
+all: 31360/50000 top1=81.333%
+all: 32000/50000 top1=81.378%
+all: 32640/50000 top1=81.409%
+all: 33280/50000 top1=81.364%
+all: 33920/50000 top1=81.377%
+all: 34560/50000 top1=81.409%
+all: 35200/50000 top1=81.403%
+all: 35840/50000 top1=81.406%
+all: 36480/50000 top1=81.469%
+all: 37120/50000 top1=81.468%
+all: 37760/50000 top1=81.467%
+all: 38400/50000 top1=81.435%
+all: 39040/50000 top1=81.463%
+all: 39680/50000 top1=81.452%
+all: 40320/50000 top1=81.448%
+all: 40960/50000 top1=81.470%
+all: 41600/50000 top1=81.469%
+all: 42240/50000 top1=81.489%
+all: 42880/50000 top1=81.467%
+all: 43520/50000 top1=81.482%
+all: 44160/50000 top1=81.440%
+all: 44800/50000 top1=81.442%
+all: 45440/50000 top1=81.428%
+all: 46080/50000 top1=81.434%
+all: 46720/50000 top1=81.400%
+all: 47360/50000 top1=81.375%
+all: 48000/50000 top1=81.379%
+all: 48640/50000 top1=81.345%
+all: 49280/50000 top1=81.378%
+all: 49920/50000 top1=81.400%
+all: 50000/50000 top1=81.408%
+{
+  "mode": "all",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.408,
+  "top5_percent": 95.78,
+  "seconds": 315.6611187821254,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 16,
+  "bits": 10,
+  "module_replacements": 41,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e16b10/qpwl_e16b10.json",
+      "inputs": 286003200000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 5,
+      "input_signed": true,
+      "input_saturated": 165489155
+    },
+    "exp": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e16b10/qpwl_e16b10.json",
+      "inputs": 109485600000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 4,
+      "input_signed": true,
+      "input_saturated": 0
+    },
+    "div": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e16b10/qpwl_e16b10.json",
+      "inputs": 2234400000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 6,
+      "input_signed": false,
+      "input_saturated": 2584999
+    },
+    "rsqrt": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e12b10/qpwl_e12b10.json",
+      "inputs": 1122100000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 6,
+      "input_signed": false,
+      "input_saturated": 29586
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 12,
+  "ln_bits": 10,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "input_bits": 8,
+  "lut_sha256": {
+    "gelu": "eea0a4700af53deb84e5f3beff6a18914a63e6d501ad8b305a6b37f957fb4447",
+    "exp": "4f9e47e5b47dff49b43dd2d5ea3e584a7ef769e2f8df454872ea584a94d1d71a",
+    "div": "f4e765cee8186ef8367cd557d98948b2839743599c4845282553f812595a7dfc",
+    "rsqrt": "3a9c7ca18cd5864def866e3afd007606f04a23ae432e1548cd3d8627fa28aa6e"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "4a9fd4d8bd4052d5b446a14bf925a0899f8bcb3889a20427d0aee19b94c2744f",
+    "ops.py": "cc98bef92264f11df785e849720298ccb157f868dcf93ddcaa7b3f0982229770",
+    "fixed_ops.py": "a8bb4a9ace57e9783908ccea22e4e5dd7bfeaa679a98f56d068d210151db2551"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 29,
+    "softmax_function_override": true
+  },
+  "gelu_raw_tail_counts": {
+    "negative": 11716483861,
+    "positive": 163250617,
+    "inputs": 286003200000
+  },
+  "softmax_tail_count": 22287632000,
+  "softmax_input_count": 109485600000,
+  "predictions_file": "all_e16b10_rsqrt_e12b10.predictions.csv",
+  "predictions_sha256": "409b1c79a5476a6a088699540f0280ad7ba651116158be3e0273292ae44528b3"
+}
