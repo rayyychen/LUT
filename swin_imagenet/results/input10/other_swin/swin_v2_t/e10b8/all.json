@@ -1,0 +1,92 @@
+{
+  "model": "torchvision swin_v2_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_v2_t-b137f0e2.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[256]\n    resize_size=[260]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "device": "cuda",
+  "batch_size": 8,
+  "torch": "2.13.0+cu130",
+  "torchvision": "0.28.0+cu130",
+  "entries": 10,
+  "bits": 8,
+  "ln_entries": 8,
+  "ln_bits": 8,
+  "input_bits": 10,
+  "mode": "all",
+  "source_sha256": {
+    "evaluate_other_swin.py": "5651d02fbbbfbaf80d8ff56ba378eca362c494c7276b6ab8a10cfd59da1382c6",
+    "evaluate.py": "58a08330e947faa7f919be1ba989696042eb9aaa9d4c821ea64e2a9d41bfa086",
+    "ops.py": "ded5f4eb77d07bd1b740050d40ce52a80a450cb4e012c314117b77b606531638"
+  },
+  "top1_percent": 82.022,
+  "top5_percent": 96.072,
+  "seconds": 444.85250636399724,
+  "module_replacements": 41,
+  "expected_module_counts": {
+    "gelu": 12,
+    "layernorm": 29
+  },
+  "primitive_input_counts": {
+    "gelu": 373555200000,
+    "exp": 186777600000,
+    "div": 2918400000,
+    "rsqrt": 1465600000
+  },
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e10b8/qpwl_e10b8.json",
+      "inputs": 373555200000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 7,
+      "input_signed": true,
+      "input_saturated": 158854972
+    },
+    "exp": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e10b8/qpwl_e10b8.json",
+      "inputs": 186777600000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 6,
+      "input_signed": true,
+      "input_saturated": 0
+    },
+    "div": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e10b8/qpwl_e10b8.json",
+      "inputs": 2918400000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 8,
+      "input_signed": false,
+      "input_saturated": 772647
+    },
+    "rsqrt": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e8b8/qpwl_e8b8.json",
+      "inputs": 1465600000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 8,
+      "input_signed": false,
+      "input_saturated": 43917
+    }
+  },
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "lut_sha256": {
+    "gelu": "1f97f7ce44c6b3fa154830af40743dcd5ad70ee57aa4b665cb56ec1b0fe8b3c0",
+    "exp": "1474abc9f2364d35a9bbd0fb8add32817711d443fdfd1fdd0c6e23f8674d5773",
+    "div": "451b9990e5349a7aef35c1266ef8053e559f0c44296f0a36fc3b24fc9824eff3",
+    "rsqrt": "4960be4081df59149c8994ffcd584c424731a84b569d527baeba281effbe90d5"
+  },
+  "predictions_file": "all.predictions.csv",
+  "predictions_sha256": "911f804b01171f7f7eb8a3c16941745e6f3c9aa04aa9246f86ee4f51a6cbe722",
+  "softmax_tail_count": 28462997993,
+  "softmax_input_count": 186777600000,
+  "gelu_raw_tail_counts": {
+    "negative": 17139536152,
+    "positive": 158315284,
+    "inputs": 373555200000
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "mode": "gelu",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.432,
+  "top5_percent": 95.782,
+  "seconds": 216.47085765306838,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 16,
+  "bits": 8,
+  "module_replacements": 12,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/table_retrain/training/table2_e16/gelu/qpwl_e16b8.json",
+      "inputs": 286003200000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 7,
+      "input_signed": true,
+      "input_saturated": 164922148
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 16,
+  "ln_bits": 8,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "input_bits": 10,
+  "lut_sha256": {
+    "gelu": "32be6779d9cb34b9b5d84cfd34589b1a637ae71071c58c4d2d7840d3fece1382"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "58a08330e947faa7f919be1ba989696042eb9aaa9d4c821ea64e2a9d41bfa086",
+    "ops.py": "ded5f4eb77d07bd1b740050d40ce52a80a450cb4e012c314117b77b606531638"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 0,
+    "softmax_function_override": false
+  },
+  "gelu_raw_tail_counts": {
+    "negative": 11709367458,
+    "positive": 164363628,
+    "inputs": 286003200000
+  }
+}

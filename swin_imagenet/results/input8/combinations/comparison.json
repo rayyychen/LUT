@@ -1,0 +1,150 @@
+{
+  "baseline": "swin_imagenet/results/input8/baseline.json",
+  "image_count": 50000,
+  "comparisons": [
+    {
+      "mode": "gelu_softmax",
+      "entries": 10,
+      "bits": 8,
+      "top1_percent": 81.402,
+      "top5_percent": 95.788,
+      "top1_drop_pp": 0.06799999999999784,
+      "top5_drop_pp": -0.01999999999999602,
+      "top1_transitions": {
+        "both_correct": 40582,
+        "correct_to_wrong": 153,
+        "wrong_to_correct": 119,
+        "both_wrong": 9146,
+        "top1_prediction_changed": 434
+      },
+      "top5_transitions": {
+        "both_correct": 47836,
+        "correct_to_wrong": 48,
+        "wrong_to_correct": 58,
+        "both_wrong": 2058,
+        "top1_prediction_changed": 434
+      },
+      "result_file": "swin_imagenet/results/input8/combinations/gelu_softmax_e10b8.json"
+    },
+    {
+      "mode": "all",
+      "entries": 10,
+      "bits": 8,
+      "top1_percent": 81.366,
+      "top5_percent": 95.782,
+      "top1_drop_pp": 0.1039999999999992,
+      "top5_drop_pp": -0.013999999999995794,
+      "top1_transitions": {
+        "both_correct": 40505,
+        "correct_to_wrong": 230,
+        "wrong_to_correct": 178,
+        "both_wrong": 9087,
+        "top1_prediction_changed": 654
+      },
+      "top5_transitions": {
+        "both_correct": 47814,
+        "correct_to_wrong": 70,
+        "wrong_to_correct": 77,
+        "both_wrong": 2039,
+        "top1_prediction_changed": 654
+      },
+      "result_file": "swin_imagenet/results/input8/combinations/all_e10b8.json"
+    },
+    {
+      "mode": "gelu_softmax",
+      "entries": 16,
+      "bits": 10,
+      "top1_percent": 81.44,
+      "top5_percent": 95.782,
+      "top1_drop_pp": 0.030000000000001137,
+      "top5_drop_pp": -0.013999999999995794,
+      "top1_transitions": {
+        "both_correct": 40670,
+        "correct_to_wrong": 65,
+        "wrong_to_correct": 50,
+        "both_wrong": 9215,
+        "top1_prediction_changed": 188
+      },
+      "top5_transitions": {
+        "both_correct": 47866,
+        "correct_to_wrong": 18,
+        "wrong_to_correct": 25,
+        "both_wrong": 2091,
+        "top1_prediction_changed": 188
+      },
+      "result_file": "swin_imagenet/results/input8/combinations/gelu_softmax_e16b10.json"
+    },
+    {
+      "mode": "all",
+      "entries": 16,
+      "bits": 10,
+      "top1_percent": 81.392,
+      "top5_percent": 95.778,
+      "top1_drop_pp": 0.07800000000000296,
+      "top5_drop_pp": -0.010000000000005116,
+      "top1_transitions": {
+        "both_correct": 40564,
+        "correct_to_wrong": 171,
+        "wrong_to_correct": 132,
+        "both_wrong": 9133,
+        "top1_prediction_changed": 466
+      },
+      "top5_transitions": {
+        "both_correct": 47829,
+        "correct_to_wrong": 55,
+        "wrong_to_correct": 60,
+        "both_wrong": 2056,
+        "top1_prediction_changed": 466
+      },
+      "result_file": "swin_imagenet/results/input8/combinations/all_e16b10.json"
+    }
+  ],
+  "incremental_comparisons": {
+    "add_layernorm_e10b8": {
+      "mode": "all",
+      "entries": 10,
+      "bits": 8,
+      "top1_percent": 81.366,
+      "top5_percent": 95.782,
+      "top1_drop_pp": 0.036000000000001364,
+      "top5_drop_pp": 0.006000000000000227,
+      "top1_transitions": {
+        "both_correct": 40553,
+        "correct_to_wrong": 148,
+        "wrong_to_correct": 130,
+        "both_wrong": 9169,
+        "top1_prediction_changed": 484
+      },
+      "top5_transitions": {
+        "both_correct": 47841,
+        "correct_to_wrong": 53,
+        "wrong_to_correct": 50,
+        "both_wrong": 2056,
+        "top1_prediction_changed": 484
+      }
+    },
+    "add_layernorm_e16b10": {
+      "mode": "all",
+      "entries": 16,
+      "bits": 10,
+      "top1_percent": 81.392,
+      "top5_percent": 95.778,
+      "top1_drop_pp": 0.04800000000000182,
+      "top5_drop_pp": 0.003999999999990678,
+      "top1_transitions": {
+        "both_correct": 40558,
+        "correct_to_wrong": 162,
+        "wrong_to_correct": 138,
+        "both_wrong": 9142,
+        "top1_prediction_changed": 450
+      },
+      "top5_transitions": {
+        "both_correct": 47838,
+        "correct_to_wrong": 53,
+        "wrong_to_correct": 51,
+        "both_wrong": 2058,
+        "top1_prediction_changed": 450
+      }
+    }
+  }
+}

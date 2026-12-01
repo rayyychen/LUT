@@ -1,0 +1,127 @@
+layernorm: 640/50000 top1=80.938%
+layernorm: 1280/50000 top1=81.875%
+layernorm: 1920/50000 top1=81.771%
+layernorm: 2560/50000 top1=82.344%
+layernorm: 3200/50000 top1=82.000%
+layernorm: 3840/50000 top1=82.057%
+layernorm: 4480/50000 top1=81.875%
+layernorm: 5120/50000 top1=81.504%
+layernorm: 5760/50000 top1=81.649%
+layernorm: 6400/50000 top1=81.672%
+layernorm: 7040/50000 top1=81.790%
+layernorm: 7680/50000 top1=81.758%
+layernorm: 8320/50000 top1=81.851%
+layernorm: 8960/50000 top1=81.719%
+layernorm: 9600/50000 top1=81.740%
+layernorm: 10240/50000 top1=81.797%
+layernorm: 10880/50000 top1=81.912%
+layernorm: 11520/50000 top1=81.745%
+layernorm: 12160/50000 top1=81.637%
+layernorm: 12800/50000 top1=81.633%
+layernorm: 13440/50000 top1=81.622%
+layernorm: 14080/50000 top1=81.683%
+layernorm: 14720/50000 top1=81.821%
+layernorm: 15360/50000 top1=81.758%
+layernorm: 16000/50000 top1=81.688%
+layernorm: 16640/50000 top1=81.683%
+layernorm: 17280/50000 top1=81.684%
+layernorm: 17920/50000 top1=81.646%
+layernorm: 18560/50000 top1=81.589%
+layernorm: 19200/50000 top1=81.672%
+layernorm: 19840/50000 top1=81.608%
+layernorm: 20480/50000 top1=81.621%
+layernorm: 21120/50000 top1=81.515%
+layernorm: 21760/50000 top1=81.558%
+layernorm: 22400/50000 top1=81.558%
+layernorm: 23040/50000 top1=81.476%
+layernorm: 23680/50000 top1=81.436%
+layernorm: 24320/50000 top1=81.414%
+layernorm: 24960/50000 top1=81.402%
+layernorm: 25600/50000 top1=81.320%
+layernorm: 26240/50000 top1=81.330%
+layernorm: 26880/50000 top1=81.243%
+layernorm: 27520/50000 top1=81.265%
+layernorm: 28160/50000 top1=81.222%
+layernorm: 28800/50000 top1=81.215%
+layernorm: 29440/50000 top1=81.202%
+layernorm: 30080/50000 top1=81.240%
+layernorm: 30720/50000 top1=81.289%
+layernorm: 31360/50000 top1=81.346%
+layernorm: 32000/50000 top1=81.388%
+layernorm: 32640/50000 top1=81.425%
+layernorm: 33280/50000 top1=81.379%
+layernorm: 33920/50000 top1=81.397%
+layernorm: 34560/50000 top1=81.429%
+layernorm: 35200/50000 top1=81.423%
+layernorm: 35840/50000 top1=81.434%
+layernorm: 36480/50000 top1=81.494%
+layernorm: 37120/50000 top1=81.498%
+layernorm: 37760/50000 top1=81.496%
+layernorm: 38400/50000 top1=81.469%
+layernorm: 39040/50000 top1=81.491%
+layernorm: 39680/50000 top1=81.477%
+layernorm: 40320/50000 top1=81.478%
+layernorm: 40960/50000 top1=81.499%
+layernorm: 41600/50000 top1=81.498%
+layernorm: 42240/50000 top1=81.520%
+layernorm: 42880/50000 top1=81.497%
+layernorm: 43520/50000 top1=81.514%
+layernorm: 44160/50000 top1=81.467%
+layernorm: 44800/50000 top1=81.471%
+layernorm: 45440/50000 top1=81.457%
+layernorm: 46080/50000 top1=81.458%
+layernorm: 46720/50000 top1=81.423%
+layernorm: 47360/50000 top1=81.400%
+layernorm: 48000/50000 top1=81.408%
+layernorm: 48640/50000 top1=81.371%
+layernorm: 49280/50000 top1=81.402%
+layernorm: 49920/50000 top1=81.428%
+layernorm: 50000/50000 top1=81.436%
+{
+  "mode": "layernorm",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.436,
+  "top5_percent": 95.78,
+  "seconds": 85.13077595201321,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 8,
+  "bits": 10,
+  "module_replacements": 29,
+  "lut_stats": {
+    "rsqrt": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e8b10/qpwl_e8b10.json",
+      "inputs": 1122100000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 8,
+      "input_signed": false,
+      "input_saturated": 7281
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 8,
+  "ln_bits": 10,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "input_bits": 10,
+  "lut_sha256": {
+    "rsqrt": "4a6a59df6aa79679db220cf15f8e9e0b0e5cd2b7d07cf5c3abe7f2e1e82d5f16"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "58a08330e947faa7f919be1ba989696042eb9aaa9d4c821ea64e2a9d41bfa086",
+    "ops.py": "ded5f4eb77d07bd1b740050d40ce52a80a450cb4e012c314117b77b606531638"
+  },
+  "replacement_counts": {
+    "gelu": 0,
+    "layernorm": 29,
+    "softmax_function_override": false
+  }
+}

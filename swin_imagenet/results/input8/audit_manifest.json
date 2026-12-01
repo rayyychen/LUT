@@ -1,0 +1,290 @@
+{
+  "scope": "current files; not historical execution provenance",
+  "files": {
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/baseline.json": {
+      "sha256": "462c853ca1057a44c742c91260cd72eb322d6a802f7d002bcce2bcbe461a0bbc"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/table_retrain/training/table2_e8/gelu/qpwl_e8b8.json": {
+      "sha256": "5ddb8a9bc17d4dd54d26d52929dc81d0904626adc814668f7abfd36a7a036962"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/gelu.json": {
+      "sha256": "cac4b56c5a304306d2914fb9b50aa5af45664acf39fc4dce5bf200fd1ed2a9cf"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e8b10/qpwl_e8b10.json": {
+      "sha256": "6b50a568bf9f720f2083fc2ce8ad039cd6e67e8de3d1c4848a8ab328fa0a60d5"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e8b10.json": {
+      "sha256": "a9808afb161b75132f2c61c58a8b9f2ce01e8925c09491ca2996f61cc33bf90c"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e8b12/qpwl_e8b12.json": {
+      "sha256": "84d3c856bc9c83d1b262f4e65068f3375e9b9cf8ed6361c9e68254dc2ba98bcc"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e8b12.json": {
+      "sha256": "967632a6483a0ed5da41af2921194ac07c75afe0f213e15a020992768e8380ff"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e10b8/qpwl_e10b8.json": {
+      "sha256": "1f97f7ce44c6b3fa154830af40743dcd5ad70ee57aa4b665cb56ec1b0fe8b3c0"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e10b8.json": {
+      "sha256": "6e95bf194346abf65a73f2a61698667b59d9093ab080aaaf1e87083a0d070ed5"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e10b10/qpwl_e10b10.json": {
+      "sha256": "d0e11b8cc4d7751b030d75334ead8f3bc0e43b3f20d250dc75a62e76ecb5dced"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e10b10.json": {
+      "sha256": "ac77ae42b07797c82f98c7f0038bc598dd2e7fda5ade22f951ae6871275aa844"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e10b12/qpwl_e10b12.json": {
+      "sha256": "f44bc995929d376db31d982fd3fa2fbc27f1736e8e2a19ab8764c42e347c0666"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e10b12.json": {
+      "sha256": "898e17e7e53a87d20ee3c36d8c526d495eb1cf51d9b47a44a8314d84545229b1"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e12b8/qpwl_e12b8.json": {
+      "sha256": "44aa070face8b77c505fe73357f931f3100c71cc5eba805c66891e7618671e21"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e12b8.json": {
+      "sha256": "a8ed01c3f4e3a4db6216b38360d23dd3b55d0e8329decc77fc2d1323244e0f2b"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e12b10/qpwl_e12b10.json": {
+      "sha256": "2e4fedeb51739b5dfd4f5b1bd1541615b9b2b10ac11d9eaa99f8dcd9b763ca15"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e12b10.json": {
+      "sha256": "ca0b1a7f7b91c6e5106b0ac823e6cf1a112a099186b285d85f27bbe766bf5004"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e12b12/qpwl_e12b12.json": {
+      "sha256": "d09e2c6d2d312eca8f08d25fab1d6741c4f7e65f3b4ffcc066af05c0930056a1"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e12b12.json": {
+      "sha256": "4e51ce0c6e82524a14dd8c51e578798e41dea4977dc8202f84ace9cdb4d21325"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/table_retrain/training/table2_e16/gelu/qpwl_e16b8.json": {
+      "sha256": "32be6779d9cb34b9b5d84cfd34589b1a637ae71071c58c4d2d7840d3fece1382"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e16b8.json": {
+      "sha256": "bc2002f35cb3881a7ef2889c0168a8ed43ea89454936cca90e740a5daf582aa2"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e16b10/qpwl_e16b10.json": {
+      "sha256": "eea0a4700af53deb84e5f3beff6a18914a63e6d501ad8b305a6b37f957fb4447"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e16b10.json": {
+      "sha256": "01c785a025eef23242b17eb149a6e5f95e65aa2293d549f507674282fbcfb044"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e16b12/qpwl_e16b12.json": {
+      "sha256": "7552cddcd45c1d8404bcf2eeea80456ad6270bb91d4d7b306245911a99d328cd"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/gelu_e16b12.json": {
+      "sha256": "0ac095b761113c77f12cedbc7190a083a30fd363d30f8a721148d60051426bee"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e8b8/qpwl_e8b8.json": {
+      "sha256": "b6be150a83eaf5d7702063efb2f0281d12862a5d652ee20508b6175c0018497f"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e8b8/qpwl_e8b8.json": {
+      "sha256": "fa27bf051350502411db2659da04eec91d876fc40b7e0345068e80716a330407"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/softmax.json": {
+      "sha256": "e4b3bfb32cd0e3ef2766d0a7b1e851496e1053427efb817b5b170dfbe91913f7"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e8b10/qpwl_e8b10.json": {
+      "sha256": "1ab6dfab430821bd0d95d51ca909cc9f14acb41711a6e17136ac0380bb279a1a"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e8b10/qpwl_e8b10.json": {
+      "sha256": "30fa28d8c38dffb2164eb3004b8965731731b000fefef7760477a9d24ab50ac1"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e8b10.json": {
+      "sha256": "ff8bd2d13faeb7e3c511acfc76392a48359e9a7282cef275e88e29652f2e0623"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e8b12/qpwl_e8b12.json": {
+      "sha256": "a95c8544661284524e6d2f6c7f95fab17c4892627e42c28baaad181944eba207"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e8b12/qpwl_e8b12.json": {
+      "sha256": "05cf18917eedc24eba8c3734cf235062e2baa6e66a5b2c71128276d9b80de893"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e8b12.json": {
+      "sha256": "4bdba22fc9a420de52705e142126375eaadaea63e3eab07127c49a9e23cbdcc6"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e10b8/qpwl_e10b8.json": {
+      "sha256": "1474abc9f2364d35a9bbd0fb8add32817711d443fdfd1fdd0c6e23f8674d5773"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e10b8/qpwl_e10b8.json": {
+      "sha256": "451b9990e5349a7aef35c1266ef8053e559f0c44296f0a36fc3b24fc9824eff3"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e10b8.json": {
+      "sha256": "bcde1a1c33958af7a29c6c56cd6fc8b0ea1b684b092233a30cdc68f1b1069838"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e10b10/qpwl_e10b10.json": {
+      "sha256": "eb5aeeab0f9cd83633376d51b783ac8a3e2c4e97f04c9b9a31b004cd29f124de"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e10b10/qpwl_e10b10.json": {
+      "sha256": "0f5be87957e65163ab053359789281859c564f5deac6342b0334fb11c2411d90"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e10b10.json": {
+      "sha256": "37527707d24aacb9b6d05bdf7e73c8c598fcd18c6789bad4621df2bf60cea701"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e10b12/qpwl_e10b12.json": {
+      "sha256": "fc98b2fc3c95be41b1e7ea1d9d16b078766ce4b095be4e67c03d15fa9ea6c80d"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e10b12/qpwl_e10b12.json": {
+      "sha256": "a1f01a5e2716aa2eccccb8fb520f8247bdd0849c848dc9c92009d4d17f1ca7b5"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e10b12.json": {
+      "sha256": "94c198934614b502383e0d9ffb7714ee59b4063a85862dafd02195b3bb9d5c32"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e12b8/qpwl_e12b8.json": {
+      "sha256": "49f8762433f870422e54728ccd69ca866140dc3d1a06926702eabf0e44401dea"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e12b8/qpwl_e12b8.json": {
+      "sha256": "ef13fb34c0a33b0aa998cf7eb0f98a58053232b4c68b9c190aee32dbaaacfc0a"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e12b8.json": {
+      "sha256": "1f1f47524adfa06171427fac9df898efd36193d4dd1152b2d043b866cfee98f2"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e12b10/qpwl_e12b10.json": {
+      "sha256": "f2fb82149cbc0d7aea55bd934191cf6fc6c7908767817fa71bf1d52d2c630913"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e12b10/qpwl_e12b10.json": {
+      "sha256": "657b076654a158062dadeac273f1aec0480df15197c06198e2ace6ac7bd0d240"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e12b10.json": {
+      "sha256": "b1fa59697fca5af8325193869eb0c1484bef43478e76e4161e21dde32384dbdd"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e12b12/qpwl_e12b12.json": {
+      "sha256": "d21b88b17f3bdc9ed65fe25de1d058970fc96a4b84223ed9e32ad2f1fb823fb9"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e12b12/qpwl_e12b12.json": {
+      "sha256": "361826a6d4257e17abe3f0c688ddeb6f375b20b28f5f5ef0ac0f5232478c7899"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e12b12.json": {
+      "sha256": "a7d8e96ce3600034efedcd5b325b75eef419f583f851bf53937774a8506fed21"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e16b8/qpwl_e16b8.json": {
+      "sha256": "1b37df0651a8a2fb8b8857ef6b9fbbb59f091c6fe7a8acecdd07297a69674901"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e16b8/qpwl_e16b8.json": {
+      "sha256": "0bec5ef6be2b4e74e01c549b161dee92bebcd800e196e2e4e70eb3ed3f32e5a6"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e16b8.json": {
+      "sha256": "5bcc774f55b54e861fd0b835ea0d4e0fbcde08986e85a4a053d01b0f679f0382"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e16b10/qpwl_e16b10.json": {
+      "sha256": "4f9e47e5b47dff49b43dd2d5ea3e584a7ef769e2f8df454872ea584a94d1d71a"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e16b10/qpwl_e16b10.json": {
+      "sha256": "f4e765cee8186ef8367cd557d98948b2839743599c4845282553f812595a7dfc"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e16b10.json": {
+      "sha256": "195f3fed8e6a54fc7ef19504ba15c6fe55d252eff69a6bf254cc70085a6dc0e7"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/exp/e16b12/qpwl_e16b12.json": {
+      "sha256": "479734a63c0c4c290abb038c56bb99db1acbd7daea0297e1de24bbeb0bdf77d6"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/div/e16b12/qpwl_e16b12.json": {
+      "sha256": "d9c439dac3a5bbebb091b7700a3080299bdb9d15369c970954a359fa7fc35126"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/softmax_e16b12.json": {
+      "sha256": "dda735bb2065d2f4862644e3d82753e37c4494e83c0078894726dd64f10613ef"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e8b8/qpwl_e8b8.json": {
+      "sha256": "4960be4081df59149c8994ffcd584c424731a84b569d527baeba281effbe90d5"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/layernorm.json": {
+      "sha256": "4d4cfa3e6037edf5dca72147516259a6ffc4612de39c217d0ed976318c5a6f00"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e8b10/qpwl_e8b10.json": {
+      "sha256": "4a6a59df6aa79679db220cf15f8e9e0b0e5cd2b7d07cf5c3abe7f2e1e82d5f16"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e8b10.json": {
+      "sha256": "8bf768921c6560861738ea4f073b2c59671afb170df058a5cfb3a4053bdc8ca8"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e8b12/qpwl_e8b12.json": {
+      "sha256": "21d6f4ca3a849cecc8ca9da8c716e1fcbb23017faa510177084aeb0986414761"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e8b12.json": {
+      "sha256": "8558af980ef0018c606286a4e4ca1c5618c5dd5008e3b5a64dfe03781a1c4d64"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e10b8/qpwl_e10b8.json": {
+      "sha256": "6606ddbb1b84232245b4e817ab4cf87a7c7ff9144ea492331756c8e87148ee94"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e10b8.json": {
+      "sha256": "ae8b73f2d99d2c4a802d50709af53f32cb8a4509691a62c45e02d474631f481f"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e10b10/qpwl_e10b10.json": {
+      "sha256": "7869b44f684ec0f985a212a5d81da11939dac5ee9ff2e4a3816596d8f9bad34e"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e10b10.json": {
+      "sha256": "3b6fd7cf3d4a63597d861b40871fbbd50e64b8178042eeab12e4e6439665a0d1"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e10b12/qpwl_e10b12.json": {
+      "sha256": "b99e865a20a699fd6edf8b02c05744782fcaa4a3c339f68cce046aee1c1cb065"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e10b12.json": {
+      "sha256": "027fff5097340b22c09392828c02d72577d4b1b06e7866f3f2556e4e9db418bd"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e12b8/qpwl_e12b8.json": {
+      "sha256": "0f46615823fb7bad3db357ea2c2c68b0fbd171e9c2d35f4fa878be0e0f505990"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e12b8.json": {
+      "sha256": "227c9ee1bb4dcadffe30421403477f9eec3e0915fea0617d65a773bebd3cfaf2"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e12b10/qpwl_e12b10.json": {
+      "sha256": "3a9c7ca18cd5864def866e3afd007606f04a23ae432e1548cd3d8627fa28aa6e"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e12b10.json": {
+      "sha256": "151178265ad8f3c15c78a2e198f0d9bdc310e77ed57630a203850cce51665cb4"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e12b12/qpwl_e12b12.json": {
+      "sha256": "10187b7896d98d43eabf27d8a2d9fd69cf9ff2c9bd70edf33bbcbfa3464525e5"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e12b12.json": {
+      "sha256": "debd4ad1caf58e08938873c27395b9bdfe366b72c8ff22697964dcdb92ae4148"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e16b8/qpwl_e16b8.json": {
+      "sha256": "f748d3986025db6c70073027e3c1a9eaad2c47cd989c27316d292b22041c42d3"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e16b8.json": {
+      "sha256": "f7ba5ef4ed6879eca454d4bf76e2dc5db620a0c30ce548e09caf2469cd90501c"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e16b10/qpwl_e16b10.json": {
+      "sha256": "9332b3e34ebe6e3c0a86507e684759a93b9ac3e516a749cf2aef1a7ed78b48d9"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e16b10.json": {
+      "sha256": "9512e08df2cf7f959fe6fbfa7f4ed442f0440908ffb7fd3c046fc269ee07d19f"
+    },
+    "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e16b12/qpwl_e16b12.json": {
+      "sha256": "34d9cd289ab23e3519c9207df99cdbd21bfa38639aec214bcd4a31a13ffb0121"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/results/input8/sweep/layernorm_e16b12.json": {
+      "sha256": "3b1904162699e2992f906f5bb0a541da4f6c5f05466816bc920fbd75c089adbf"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/summarize_results.py": {
+      "sha256": "83718c17edac9c149233ddb759b0d5f834601a5ba8b97dae76ff43c939ad11a7"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/test_ops.py": {
+      "sha256": "ec96f2fd67b438659e3acf46536eb58b993c706796608f3badd4c7cb27ba83c4"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/test_other_swin.py": {
+      "sha256": "2e1fd79c87447fe367e83b059d7abe1056ff3b659ff5b26705b63c69f0ca5f24"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/ops.py": {
+      "sha256": "ded5f4eb77d07bd1b740050d40ce52a80a450cb4e012c314117b77b606531638"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/evaluate.py": {
+      "sha256": "58a08330e947faa7f919be1ba989696042eb9aaa9d4c821ea64e2a9d41bfa086"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/compare_predictions.py": {
+      "sha256": "bbf01b03756fa1f9af6ea5f965bf9b66287a90b139f43d0ed357d6d9872a1f4c"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/test_pipeline.py": {
+      "sha256": "d1d6c48a6562332738005c7058cfc0c2c63cdd2a742ef3c7625c76efbad6fe24"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/evaluate_other_swin.py": {
+      "sha256": "5651d02fbbbfbaf80d8ff56ba378eca362c494c7276b6ab8a10cfd59da1382c6"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/analyze_gelu_inputs.py": {
+      "sha256": "c87e7f8902e7088d20ecfbca27f9c1856940b1199c2f8642b0de4aa73dd5c488"
+    },
+    "/home/ray_chen/lab/LUT/swin_imagenet/test_audit.py": {
+      "sha256": "d53d44415f20e061ae9e7a3b798d8e1a69a1f96adc3d260b5143f99d877da188"
+    }
+  }
+}

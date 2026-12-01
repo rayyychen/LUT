@@ -1,0 +1,132 @@
+gelu: 640/50000 top1=80.781%
+gelu: 1280/50000 top1=81.562%
+gelu: 1920/50000 top1=81.615%
+gelu: 2560/50000 top1=82.227%
+gelu: 3200/50000 top1=81.938%
+gelu: 3840/50000 top1=82.031%
+gelu: 4480/50000 top1=81.853%
+gelu: 5120/50000 top1=81.543%
+gelu: 5760/50000 top1=81.701%
+gelu: 6400/50000 top1=81.734%
+gelu: 7040/50000 top1=81.832%
+gelu: 7680/50000 top1=81.797%
+gelu: 8320/50000 top1=81.887%
+gelu: 8960/50000 top1=81.775%
+gelu: 9600/50000 top1=81.771%
+gelu: 10240/50000 top1=81.836%
+gelu: 10880/50000 top1=81.949%
+gelu: 11520/50000 top1=81.780%
+gelu: 12160/50000 top1=81.669%
+gelu: 12800/50000 top1=81.672%
+gelu: 13440/50000 top1=81.659%
+gelu: 14080/50000 top1=81.719%
+gelu: 14720/50000 top1=81.848%
+gelu: 15360/50000 top1=81.764%
+gelu: 16000/50000 top1=81.694%
+gelu: 16640/50000 top1=81.707%
+gelu: 17280/50000 top1=81.713%
+gelu: 17920/50000 top1=81.674%
+gelu: 18560/50000 top1=81.606%
+gelu: 19200/50000 top1=81.693%
+gelu: 19840/50000 top1=81.623%
+gelu: 20480/50000 top1=81.636%
+gelu: 21120/50000 top1=81.539%
+gelu: 21760/50000 top1=81.572%
+gelu: 22400/50000 top1=81.571%
+gelu: 23040/50000 top1=81.484%
+gelu: 23680/50000 top1=81.453%
+gelu: 24320/50000 top1=81.427%
+gelu: 24960/50000 top1=81.418%
+gelu: 25600/50000 top1=81.340%
+gelu: 26240/50000 top1=81.345%
+gelu: 26880/50000 top1=81.246%
+gelu: 27520/50000 top1=81.265%
+gelu: 28160/50000 top1=81.214%
+gelu: 28800/50000 top1=81.208%
+gelu: 29440/50000 top1=81.202%
+gelu: 30080/50000 top1=81.233%
+gelu: 30720/50000 top1=81.283%
+gelu: 31360/50000 top1=81.336%
+gelu: 32000/50000 top1=81.381%
+gelu: 32640/50000 top1=81.419%
+gelu: 33280/50000 top1=81.376%
+gelu: 33920/50000 top1=81.394%
+gelu: 34560/50000 top1=81.429%
+gelu: 35200/50000 top1=81.423%
+gelu: 35840/50000 top1=81.426%
+gelu: 36480/50000 top1=81.486%
+gelu: 37120/50000 top1=81.482%
+gelu: 37760/50000 top1=81.483%
+gelu: 38400/50000 top1=81.451%
+gelu: 39040/50000 top1=81.475%
+gelu: 39680/50000 top1=81.472%
+gelu: 40320/50000 top1=81.473%
+gelu: 40960/50000 top1=81.494%
+gelu: 41600/50000 top1=81.493%
+gelu: 42240/50000 top1=81.518%
+gelu: 42880/50000 top1=81.495%
+gelu: 43520/50000 top1=81.510%
+gelu: 44160/50000 top1=81.465%
+gelu: 44800/50000 top1=81.464%
+gelu: 45440/50000 top1=81.448%
+gelu: 46080/50000 top1=81.450%
+gelu: 46720/50000 top1=81.415%
+gelu: 47360/50000 top1=81.389%
+gelu: 48000/50000 top1=81.396%
+gelu: 48640/50000 top1=81.361%
+gelu: 49280/50000 top1=81.392%
+gelu: 49920/50000 top1=81.420%
+gelu: 50000/50000 top1=81.426%
+{
+  "mode": "gelu",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.426,
+  "top5_percent": 95.778,
+  "seconds": 216.51838364684954,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 12,
+  "bits": 8,
+  "module_replacements": 12,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/ray_chen/lab/LUT/NQA-LUT/experiments/norm_benchmark/training/gelu/e12b8/qpwl_e12b8.json",
+      "inputs": 286003200000,
+      "outside": 0,
+      "input_bits": 10,
+      "input_shift": 7,
+      "input_signed": true,
+      "input_saturated": 164950473
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 12,
+  "ln_bits": 8,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "input_bits": 10,
+  "lut_sha256": {
+    "gelu": "44aa070face8b77c505fe73357f931f3100c71cc5eba805c66891e7618671e21"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "58a08330e947faa7f919be1ba989696042eb9aaa9d4c821ea64e2a9d41bfa086",
+    "ops.py": "ded5f4eb77d07bd1b740050d40ce52a80a450cb4e012c314117b77b606531638"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 0,
+    "softmax_function_override": false
+  },
+  "gelu_raw_tail_counts": {
+    "negative": 11701498530,
+    "positive": 164392200,
+    "inputs": 286003200000
+  }
+}

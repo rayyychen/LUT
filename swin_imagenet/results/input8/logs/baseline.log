@@ -1,0 +1,118 @@
+Generating validation split:   0%|          | 0/50000 [00:00<?, ? examples/s]Generating validation split:   1%|▏         | 745/50000 [00:00<00:20, 2411.30 examples/s]Generating validation split:   3%|▎         | 1490/50000 [00:00<00:12, 3779.97 examples/s]Generating validation split:   4%|▍         | 2235/50000 [00:00<00:11, 4055.25 examples/s]Generating validation split:   6%|▌         | 2980/50000 [00:00<00:09, 4937.93 examples/s]Generating validation split:   9%|▊         | 4317/50000 [00:00<00:09, 4712.34 examples/s]Generating validation split:  12%|█▏        | 5807/50000 [00:01<00:07, 6056.97 examples/s]Generating validation split:  14%|█▍        | 7144/50000 [00:01<00:06, 6855.56 examples/s]Generating validation split:  16%|█▌        | 7889/50000 [00:01<00:07, 5301.56 examples/s]Generating validation split:  19%|█▉        | 9379/50000 [00:01<00:06, 6389.15 examples/s]Generating validation split:  23%|██▎       | 11461/50000 [00:02<00:06, 6024.56 examples/s]Generating validation split:  26%|██▌       | 12951/50000 [00:02<00:05, 6346.75 examples/s]Generating validation split:  27%|██▋       | 13696/50000 [00:02<00:05, 6312.45 examples/s]Generating validation split:  30%|███       | 15033/50000 [00:02<00:05, 6192.01 examples/s]Generating validation split:  33%|███▎      | 16523/50000 [00:02<00:05, 6539.77 examples/s]Generating validation split:  36%|███▌      | 17860/50000 [00:02<00:04, 7383.69 examples/s]Generating validation split:  39%|███▊      | 19350/50000 [00:03<00:04, 6899.51 examples/s]Generating validation split:  40%|████      | 20095/50000 [00:03<00:04, 6742.32 examples/s]Generating validation split:  44%|████▍     | 22177/50000 [00:03<00:04, 6839.63 examples/s]Generating validation split:  46%|████▌     | 22922/50000 [00:03<00:04, 6615.04 examples/s]Generating validation split:  49%|████▉     | 24412/50000 [00:03<00:03, 7300.01 examples/s]Generating validation split:  51%|█████▏    | 25748/50000 [00:04<00:03, 7015.27 examples/s]Generating validation split:  54%|█████▍    | 27238/50000 [00:04<00:03, 7246.37 examples/s]Generating validation split:  59%|█████▊    | 29319/50000 [00:04<00:02, 6896.85 examples/s]Generating validation split:  62%|██████▏   | 30809/50000 [00:04<00:02, 7463.31 examples/s]Generating validation split:  64%|██████▍   | 32145/50000 [00:04<00:02, 8196.58 examples/s]Generating validation split:  67%|██████▋   | 33635/50000 [00:05<00:02, 7738.37 examples/s]Generating validation split:  70%|███████   | 35125/50000 [00:05<00:01, 7744.28 examples/s]Generating validation split:  73%|███████▎  | 36461/50000 [00:05<00:01, 7135.73 examples/s]Generating validation split:  74%|███████▍  | 37206/50000 [00:05<00:01, 7162.34 examples/s]Generating validation split:  77%|███████▋  | 38696/50000 [00:05<00:01, 7624.84 examples/s]Generating validation split:  80%|████████  | 40032/50000 [00:06<00:01, 6654.42 examples/s]Generating validation split:  83%|████████▎ | 41522/50000 [00:06<00:01, 7671.65 examples/s]Generating validation split:  87%|████████▋ | 43603/50000 [00:06<00:00, 7089.53 examples/s]Generating validation split:  90%|█████████ | 45093/50000 [00:06<00:00, 7851.86 examples/s]Generating validation split:  93%|█████████▎| 46429/50000 [00:06<00:00, 8241.24 examples/s]Generating validation split:  96%|█████████▌| 47919/50000 [00:07<00:00, 6808.64 examples/s]Generating validation split: 100%|██████████| 50000/50000 [00:07<00:00, 8472.71 examples/s]Generating validation split: 100%|██████████| 50000/50000 [00:07<00:00, 6835.24 examples/s]
+baseline: 640/50000 top1=80.781%
+baseline: 1280/50000 top1=81.719%
+baseline: 1920/50000 top1=81.719%
+baseline: 2560/50000 top1=82.344%
+baseline: 3200/50000 top1=82.031%
+baseline: 3840/50000 top1=82.109%
+baseline: 4480/50000 top1=81.942%
+baseline: 5120/50000 top1=81.602%
+baseline: 5760/50000 top1=81.753%
+baseline: 6400/50000 top1=81.750%
+baseline: 7040/50000 top1=81.875%
+baseline: 7680/50000 top1=81.862%
+baseline: 8320/50000 top1=81.959%
+baseline: 8960/50000 top1=81.830%
+baseline: 9600/50000 top1=81.823%
+baseline: 10240/50000 top1=81.875%
+baseline: 10880/50000 top1=81.985%
+baseline: 11520/50000 top1=81.814%
+baseline: 12160/50000 top1=81.711%
+baseline: 12800/50000 top1=81.703%
+baseline: 13440/50000 top1=81.682%
+baseline: 14080/50000 top1=81.740%
+baseline: 14720/50000 top1=81.861%
+baseline: 15360/50000 top1=81.790%
+baseline: 16000/50000 top1=81.725%
+baseline: 16640/50000 top1=81.743%
+baseline: 17280/50000 top1=81.748%
+baseline: 17920/50000 top1=81.708%
+baseline: 18560/50000 top1=81.649%
+baseline: 19200/50000 top1=81.745%
+baseline: 19840/50000 top1=81.678%
+baseline: 20480/50000 top1=81.689%
+baseline: 21120/50000 top1=81.581%
+baseline: 21760/50000 top1=81.622%
+baseline: 22400/50000 top1=81.616%
+baseline: 23040/50000 top1=81.536%
+baseline: 23680/50000 top1=81.503%
+baseline: 24320/50000 top1=81.484%
+baseline: 24960/50000 top1=81.470%
+baseline: 25600/50000 top1=81.387%
+baseline: 26240/50000 top1=81.395%
+baseline: 26880/50000 top1=81.306%
+baseline: 27520/50000 top1=81.319%
+baseline: 28160/50000 top1=81.268%
+baseline: 28800/50000 top1=81.260%
+baseline: 29440/50000 top1=81.253%
+baseline: 30080/50000 top1=81.290%
+baseline: 30720/50000 top1=81.338%
+baseline: 31360/50000 top1=81.397%
+baseline: 32000/50000 top1=81.441%
+baseline: 32640/50000 top1=81.477%
+baseline: 33280/50000 top1=81.433%
+baseline: 33920/50000 top1=81.448%
+baseline: 34560/50000 top1=81.479%
+baseline: 35200/50000 top1=81.469%
+baseline: 35840/50000 top1=81.470%
+baseline: 36480/50000 top1=81.527%
+baseline: 37120/50000 top1=81.525%
+baseline: 37760/50000 top1=81.523%
+baseline: 38400/50000 top1=81.490%
+baseline: 39040/50000 top1=81.514%
+baseline: 39680/50000 top1=81.507%
+baseline: 40320/50000 top1=81.508%
+baseline: 40960/50000 top1=81.531%
+baseline: 41600/50000 top1=81.529%
+baseline: 42240/50000 top1=81.553%
+baseline: 42880/50000 top1=81.532%
+baseline: 43520/50000 top1=81.549%
+baseline: 44160/50000 top1=81.506%
+baseline: 44800/50000 top1=81.509%
+baseline: 45440/50000 top1=81.496%
+baseline: 46080/50000 top1=81.504%
+baseline: 46720/50000 top1=81.468%
+baseline: 47360/50000 top1=81.440%
+baseline: 48000/50000 top1=81.448%
+baseline: 48640/50000 top1=81.410%
+baseline: 49280/50000 top1=81.441%
+baseline: 49920/50000 top1=81.462%
+baseline: 50000/50000 top1=81.470%
+{
+  "mode": "baseline",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.47,
+  "top5_percent": 95.768,
+  "seconds": 59.188768624095246,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 8,
+  "bits": 8,
+  "module_replacements": 0,
+  "lut_stats": {},
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 8,
+  "ln_bits": 8,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "input_bits": 8,
+  "lut_sha256": {},
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "58a08330e947faa7f919be1ba989696042eb9aaa9d4c821ea64e2a9d41bfa086",
+    "ops.py": "ded5f4eb77d07bd1b740050d40ce52a80a450cb4e012c314117b77b606531638"
+  },
+  "replacement_counts": {
+    "gelu": 0,
+    "layernorm": 0,
+    "softmax_function_override": false
+  },
+  "predictions_file": "baseline.predictions.csv",
+  "predictions_sha256": "ecf47227369b4125f75e935ed364ccb4c59afcf69cfaa0d6faccdf903fa214b9"
+}
