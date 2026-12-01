@@ -1,0 +1,4 @@
+gelu_softmax_e10b8: top1=81.398% drop=0.072 pp; correct->wrong=152, wrong->correct=116
+all_e10b8: top1=81.364% drop=0.106 pp; correct->wrong=233, wrong->correct=180
+gelu_softmax_e16b10: top1=81.454% drop=0.016 pp; correct->wrong=45, wrong->correct=37
+all_e16b10: top1=81.380% drop=0.090 pp; correct->wrong=169, wrong->correct=124

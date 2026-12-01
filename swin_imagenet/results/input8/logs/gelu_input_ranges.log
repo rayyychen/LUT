@@ -1,0 +1,17 @@
+GELU ranges: 160/2048
+GELU ranges: 320/2048
+GELU ranges: 480/2048
+GELU ranges: 640/2048
+GELU ranges: 800/2048
+GELU ranges: 960/2048
+GELU ranges: 1120/2048
+GELU ranges: 1280/2048
+GELU ranges: 1440/2048
+GELU ranges: 1600/2048
+GELU ranges: 1760/2048
+GELU ranges: 1920/2048
+GELU ranges: 2048/2048
+Outside +/-4: 4.166544% (negative 4.109159%, positive 0.057385%)
+Outside +/-5: 2.972679% (negative 2.948333%, positive 0.024345%)
+Outside +/-6: 2.395214% (negative 2.384402%, positive 0.010812%)
+Saved swin_imagenet/results/input8/gelu_input_ranges.json
