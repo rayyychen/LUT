@@ -6,7 +6,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 PYTHON_BIN="${PYTHON_BIN:-python}"
 INPUT_BITS="${INPUT_BITS:-8}"
-R="swin_imagenet/results/input${INPUT_BITS}"
+R="swin_imagenet/results/reproductions/input${INPUT_BITS}"
 mkdir -p "$R/sweep" "$R/combinations" "$R/logs"
 
 run_eval() {  # output, then evaluate.py args
@@ -49,7 +49,7 @@ fi
 echo "== [4/5] other Swin models (4 runs)"
 for model in swin_s swin_v2_t; do
     "$PYTHON_BIN" swin_imagenet/evaluate_other_swin.py --model "$model" --batch-size 8 \
-        --input-bits "$INPUT_BITS" > "$R/logs/other_${model}.log" 2>&1
+        --input-bits "$INPUT_BITS" --output-dir "$R/other_swin/$model/e10b8" > "$R/logs/other_${model}.log" 2>&1
     echo "done $model"
 done
 

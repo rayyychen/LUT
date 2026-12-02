@@ -152,7 +152,7 @@ def main():
     dataset = HuggingFaceImages(ds, weights.transforms())
     if args.max_images is not None:
         dataset = Subset(dataset, range(args.max_images))
-    output = (args.output_dir or HERE / 'results' / f'input{args.input_bits}' / 'other_swin' /
+    output = (args.output_dir or HERE / 'results' / 'reproductions' / f'input{args.input_bits}' / 'other_swin' /
               args.model / f'e{args.entries}b{args.bits}')
     if args.max_images is not None:
         output = output / f'smoke_{args.max_images}'

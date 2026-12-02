@@ -88,7 +88,8 @@ def other_swin_lines(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--results', type=Path, default=Path(__file__).resolve().parent / 'results' / 'input8')
+    parser.add_argument('--results', type=Path,
+                        default=Path(__file__).resolve().parent / 'results' / 'reproductions' / 'input8')
     parser.add_argument('--plot', action='store_true', help='Also save a PNG using matplotlib')
     parser.add_argument('--audit-primitives', action='store_true', help='Recompute exported LUT errors using PyTorch')
     args = parser.parse_args()
