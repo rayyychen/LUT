@@ -1,0 +1,35 @@
+{
+  "baseline": "swin_imagenet/results/main/reference/fp32_baseline.json",
+  "image_count": 50000,
+  "comparisons": [
+    {
+      "mode": "all",
+      "entries": 12,
+      "bits": 10,
+      "top1_percent": 81.396,
+      "top5_percent": 95.756,
+      "top1_drop_pp": 0.07399999999999807,
+      "top5_drop_pp": 0.012000000000000455,
+      "top1_transitions": {
+        "both_correct": 40522,
+        "correct_to_wrong": 213,
+        "wrong_to_correct": 176,
+        "both_wrong": 9089,
+        "top1_prediction_changed": 649
+      },
+      "top5_transitions": {
+        "both_correct": 47803,
+        "correct_to_wrong": 81,
+        "wrong_to_correct": 75,
+        "both_wrong": 2041,
+        "top1_prediction_changed": 649
+      },
+      "fixed_operators": [
+        "layernorm",
+        "softmax"
+      ],
+      "result_file": "swin_imagenet/results/main/reference/result.json"
+    }
+  ],
+  "incremental_comparisons": {}
+}
