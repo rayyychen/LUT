@@ -3,7 +3,7 @@ import torch
 from torch import nn
 from ops import IntegerPWL, ApproxSoftmax, ApproxLayerNorm, scaled_positive, replace_modules
 from evaluate import HuggingFaceImages
-from fixed_ops import FixedLayerNorm, FixedSoftmax, scaled_positive_fixed
+from fixed_ops import FixedLayerNorm, FixedSoftmax, layernorm_variance, scaled_positive_fixed
 from PIL import Image
 
 
@@ -78,6 +78,25 @@ class TestOps(unittest.TestCase):
         # accumulator still computes the variance without wrapping to a negative value.
         self.assertTrue(torch.isfinite(fixed(extreme)).all())
         self.assertEqual(rsqrt.stats()['outside'], 1)
+        self.assertEqual(fixed.fixed_stats()['square_accumulator_unsigned_bits'], 41)
+
+    def test_layernorm_variance_matches_direct_f14_square_sum(self):
+        random = torch.Generator().manual_seed(30)
+        for elements in (1, 3, 96, 192, 384, 768, 1536):
+            codes = torch.randint(-32768, 32768, (32, elements), generator=random)
+            codes[0, ::2] = -32768
+            codes[0, 1::2] = 32767
+            codes[1, ::2] = 0
+            codes[1, 1::2] = -1
+            codes[2, ::2] = 1
+            codes[2, 1::2] = 0
+            code_sum = codes.sum(-1, keepdim=True)
+            total = code_sum << 8
+            mean = total.sign() * ((total.abs() + elements // 2) // elements)
+            centered = (codes << 8) - mean
+            expected = (centered.square().sum(-1, keepdim=True) + elements * 8) // (elements * 16)
+            actual = layernorm_variance(codes, code_sum, mean, (-1,), elements)
+            self.assertTrue(torch.equal(actual, expected), f'{elements} input elements')
 
     def test_replace(self):
         m = nn.Sequential(nn.Linear(4, 4), nn.GELU(), nn.LayerNorm(4))
