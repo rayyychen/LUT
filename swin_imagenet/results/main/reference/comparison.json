@@ -1,5 +1,5 @@
 {
-  "baseline": "swin_imagenet/results/main/reference/fp32_baseline.json",
+  "baseline": "swin_imagenet/results/main/fp32/baseline.json",
   "image_count": 50000,
   "comparisons": [
     {

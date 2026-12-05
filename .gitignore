@@ -9,5 +9,5 @@ mplconfig/
 
 # Generated reruns and console logs
 /swin_imagenet/results/reproductions/
-/swin_imagenet/results/main/reference/run.log
+/swin_imagenet/results/main/*/run.log
 /swin_imagenet/results/archive/q16/accuracy_drop_top5.png

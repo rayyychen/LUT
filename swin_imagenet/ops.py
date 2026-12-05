@@ -30,7 +30,7 @@ def rescale(value, shift):
 
 class IntegerPWL(nn.Module):
     """Fixed-point input and NQA-LUT multiply-shift-add with a scaled integer result."""
-    def __init__(self, name, entries=8, bits=8, *, input_bits=8):
+    def __init__(self, name, entries=8, bits=8, *, input_bits=8, arithmetic_dtype=torch.int64):
         super().__init__()
         if input_bits not in LUT_INPUT_BITS:
             raise ValueError(f'Unsupported LUT input width: {input_bits}')
@@ -54,15 +54,15 @@ class IntegerPWL(nn.Module):
         point_shift = p['point']['shift']
         if not 0 <= point_shift <= 30 or any(not 0 <= v['shift'] <= 30 for v in p['piece']):
             raise ValueError(f'Unsupported shift in {path}')
-        pts = torch.tensor(p['point']['int_vals'], dtype=torch.int64)
+        pts = torch.tensor(p['point']['int_vals'], dtype=arithmetic_dtype)
         if len(p['piece']) != pts.numel() + 1 or not torch.all(pts[1:] > pts[:-1]):
             raise ValueError(f'Invalid breakpoints in {path}')
         comparison_shift = max(self.input_shift, point_shift)
         self.input_alignment = comparison_shift - self.input_shift
         self.register_buffer('points', pts << (comparison_shift - point_shift))
-        self.register_buffer('k', torch.tensor([v['k'] for v in p['piece']], dtype=torch.int64))
-        self.register_buffer('b', torch.tensor([v['b'] for v in p['piece']], dtype=torch.int64))
-        self.register_buffer('shifts', torch.tensor([v['shift'] for v in p['piece']], dtype=torch.int64))
+        self.register_buffer('k', torch.tensor([v['k'] for v in p['piece']], dtype=arithmetic_dtype))
+        self.register_buffer('b', torch.tensor([v['b'] for v in p['piece']], dtype=arithmetic_dtype))
+        self.register_buffer('shifts', torch.tensor([v['shift'] for v in p['piece']], dtype=arithmetic_dtype))
         self.register_buffer('count', torch.zeros((), dtype=torch.int64))
         self.register_buffer('outside', torch.zeros((), dtype=torch.int64))
         self.register_buffer('input_saturated', torch.zeros((), dtype=torch.int64))
@@ -91,7 +91,7 @@ class IntegerPWL(nn.Module):
     def _evaluate_codes(self, rounded):
         self.count.add_(rounded.numel())
         self.input_saturated.add_(((rounded < self.input_min) | (rounded > self.input_max)).sum())
-        q = rounded.clamp(self.input_min, self.input_max).to(torch.int64)
+        q = rounded.clamp(self.input_min, self.input_max).to(self.points.dtype)
         # Compare at the finer scale so just-above-breakpoint inputs do not become ties.
         aligned = q << self.input_alignment if self.input_alignment else q
         idx = torch.searchsorted(self.points, aligned.contiguous(), right=False)
@@ -197,19 +197,22 @@ def lut_config(name, entries, bits, ln_entries=None, ln_bits=None):
 
 
 def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None, input_bits=8,
-                    fixed_operators=()):
-    layernorm_type, softmax_type = ApproxLayerNorm, ApproxSoftmax
+                    fixed_operators=(), softmax_precision='reference'):
+    layernorm_type = ApproxLayerNorm
+    fixed_softmax = 'softmax' in fixed_operators
+    narrow_softmax = softmax_precision != 'reference'
+    if narrow_softmax and (not fixed_softmax or (entries, bits, input_bits) != (12, 10, 8)):
+        raise ValueError('Narrow Softmax requires fixed Softmax with e12b10 tables and 8-bit LUT inputs')
     if fixed_operators:
         from fixed_ops import FixedLayerNorm, FixedSoftmax
         if 'layernorm' in fixed_operators:
             layernorm_type = FixedLayerNorm
-        if 'softmax' in fixed_operators:
-            softmax_type = FixedSoftmax
     luts = {}
     device = next(model.parameters()).device
     for name in MODE_PRIMITIVES[mode]:
+        dtype = torch.int32 if narrow_softmax and name in ('exp', 'div') else torch.int64
         luts[name] = IntegerPWL(name, *lut_config(name, entries, bits, ln_entries, ln_bits),
-                                input_bits=input_bits).to(device)
+                                input_bits=input_bits, arithmetic_dtype=dtype).to(device)
     count = 0
     def walk(module):
         nonlocal count
@@ -229,5 +232,8 @@ def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None
         raise RuntimeError('No LayerNorm modules replaced')
     if mode in ('gelu', 'layernorm') and not count:
         raise RuntimeError(f'No {mode} modules replaced')
-    softmax = softmax_type(luts['exp'], luts['div']).to(device) if 'exp' in luts else None
+    softmax = None
+    if 'exp' in luts:
+        softmax = (FixedSoftmax(luts['exp'], luts['div'], precision=softmax_precision)
+                   if fixed_softmax else ApproxSoftmax(luts['exp'], luts['div'])).to(device)
     return luts, softmax, count

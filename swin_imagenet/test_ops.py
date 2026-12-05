@@ -60,6 +60,35 @@ class TestOps(unittest.TestCase):
         self.assertEqual(result[:, -1].tolist(), [0., 0., 0.])
         self.assertEqual(result[2].tolist(), [0., 0., 0., 0.])
 
+    def test_narrow_softmax_matches_reference_codes_at_boundaries(self):
+        model = nn.Linear(1, 1)
+        _, reference, _ = replace_modules(model, 'softmax', 12, 10, fixed_operators=('softmax',))
+        _, narrow, _ = replace_modules(model, 'softmax', 12, 10, fixed_operators=('softmax',),
+                                       softmax_precision='int32')
+        # Cover all in-range F7 differences, rounding ties, tails and extreme logits.
+        x = torch.zeros(1027, 49)
+        x[:-2, 1:45] = (torch.arange(-1025, 0)[:, None] / 128)
+        x[::2, 45:48] = torch.tensor([-8.001, -.03125, -.09375])
+        x[:, -1] = -torch.inf
+        x[-2, ::2] = 300
+        x[-2, 1::2] = -300
+        x[-1] = -torch.inf
+        actual = narrow.probability_codes(x)
+        self.assertEqual(actual.dtype, torch.int32)
+        self.assertTrue(torch.equal(actual, reference.probability_codes(x)))
+        self.assertEqual(narrow.row_error_sum.item(), reference.row_error_sum.item())
+
+    def test_post_max_f4_softmax_handles_shifted_logits_and_mask(self):
+        model = nn.Linear(1, 1)
+        _, candidate, _ = replace_modules(model, 'softmax', 12, 10, fixed_operators=('softmax',),
+                                          softmax_precision='f4')
+        x = torch.tensor([[0., -1., -7.9, -8.001, -torch.inf], [-torch.inf] * 5])
+        actual = candidate.probability_codes(x)
+        self.assertTrue(torch.equal(actual, candidate.probability_codes(x + 512)))
+        self.assertEqual(actual[0, 3:].tolist(), [0, 0])
+        self.assertEqual(actual[1].tolist(), [0] * 5)
+        self.assertEqual(candidate.fixed_stats()['input_bits'], 8)
+
     def test_fixed_layernorm_preserves_epsilon_and_handles_wide_accumulation(self):
         norm = nn.LayerNorm(1536)
         with torch.no_grad():

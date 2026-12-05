@@ -9,6 +9,7 @@ from ops import ApproxLayerNorm, ApproxSoftmax, SHIFT_RANGES, rescale
 FIXED_OPERATOR_BITS = 16
 FIXED_INTERMEDIATE_BITS = 64
 SOFTMAX_INPUT_FRACTION = 7
+SOFTMAX_F4_INPUT_FRACTION = 4
 EXP_FRACTION = 15
 PROBABILITY_FRACTION = 24
 LAYERNORM_INPUT_FRACTION = 6
@@ -20,10 +21,10 @@ INPUT_MIN = -(1 << (FIXED_OPERATOR_BITS - 1))
 INPUT_MAX = (1 << (FIXED_OPERATOR_BITS - 1)) - 1
 
 
-def quantize_input(x, fraction_bits):
+def quantize_input(x, fraction_bits, dtype=torch.int64):
     rounded = torch.round(x * 2.0 ** fraction_bits)
     saturated = (rounded < INPUT_MIN) | (rounded > INPUT_MAX)
-    return rounded.clamp(INPUT_MIN, INPUT_MAX).to(torch.int64), saturated
+    return rounded.clamp(INPUT_MIN, INPUT_MAX).to(dtype), saturated
 
 
 def scaled_positive_fixed(lut, x, fraction_bits, kind):
@@ -32,48 +33,70 @@ def scaled_positive_fixed(lut, x, fraction_bits, kind):
     scale = 1 << fraction_bits
     shift = torch.zeros_like(x)
     for threshold in thresholds:
-        shift.add_((x >= threshold * scale).to(torch.int64) * step)
+        shift.add_((x >= threshold * scale).to(shift.dtype) * step)
     up_step = 2 if kind == 'rsqrt' else 1
     threshold = round(lo * scale)
     while threshold > 1:
-        shift.sub_((x < threshold).to(torch.int64) * up_step)
+        shift.sub_((x < threshold).to(shift.dtype) * up_step)
         threshold >>= up_step
     value, output_shift = lut.forward_fixed(x, fraction_bits, shift)
     return value, output_shift + (shift // 2 if kind == 'rsqrt' else shift)
 
 
 class FixedSoftmax(ApproxSoftmax):
-    def __init__(self, exp, div):
+    def __init__(self, exp, div, *, precision='reference'):
         super().__init__(exp, div)
+        self.precision = precision
+        self.arithmetic_dtype = torch.int64 if precision == 'reference' else torch.int32
+        self.input_fraction = SOFTMAX_F4_INPUT_FRACTION if precision == 'f4' else SOFTMAX_INPUT_FRACTION
         for name in ('input_saturated', 'row_count', 'row_error_sum', 'row_error_max'):
             self.register_buffer(name, torch.zeros((), dtype=torch.int64))
 
-    def forward(self, x, dim=-1, **kwargs):
+    def probability_codes(self, x, dim=-1):
+        if self.arithmetic_dtype == torch.int32 and x.size(dim) > 49:
+            raise ValueError('The 32-bit Softmax is validated for at most 49 elements per row')
         blocked = torch.isneginf(x)
-        codes, saturated = quantize_input(x, SOFTMAX_INPUT_FRACTION)
-        self.input_saturated.add_((saturated & ~blocked).sum())
-        z = codes - codes.amax(dim=dim, keepdim=True)
-        lo = round(self.exp.lo * (1 << SOFTMAX_INPUT_FRACTION))
-        tail = (z < lo) | blocked
+        scale = 1 << self.input_fraction
+        lo = round(self.exp.lo * scale)
+        if self.precision == 'f4':
+            peak = x.amax(dim=dim, keepdim=True)
+            peak = peak.masked_fill(torch.isneginf(peak), 0)
+            centered = x - peak
+            tail = (centered < self.exp.lo) | blocked
+            # Mask and cut the tail before rounding so values just below -8 stay zero.
+            z = centered.masked_fill(tail, self.exp.lo).mul(scale).round().to(torch.int8)
+        else:
+            codes, saturated = quantize_input(x, self.input_fraction, self.arithmetic_dtype)
+            self.input_saturated.add_((saturated & ~blocked).sum())
+            z = codes - codes.amax(dim=dim, keepdim=True)
+            tail = (z < lo) | blocked
+            z = z.clamp_min(lo)
         self.tail.add_(tail.sum())
-        self.total.add_(codes.numel())
-        exp, exp_shift = self.exp.forward_fixed(z.clamp_min(lo), SOFTMAX_INPUT_FRACTION)
+        self.total.add_(z.numel())
+        exp, exp_shift = self.exp.forward_fixed(z.to(self.arithmetic_dtype), self.input_fraction)
         exp = rescale(exp, EXP_FRACTION - exp_shift).clamp(0, (1 << 16) - 1)
         exp = exp.masked_fill(tail, 0)
-        total = exp.sum(dim, keepdim=True)
+        total = exp.sum(dim, keepdim=True, dtype=self.arithmetic_dtype)
         # All-masked rows stay at zero. Use a positive dummy denominator for their LUT call.
         recip, recip_shift = scaled_positive_fixed(
             self.div, total.masked_fill(total == 0, 1 << EXP_FRACTION), EXP_FRACTION, 'div')
         probabilities = rescale(exp * recip, PROBABILITY_FRACTION - EXP_FRACTION - recip_shift)
-        error = (probabilities.sum(dim) - (1 << PROBABILITY_FRACTION)).abs()
+        error = (probabilities.sum(dim, dtype=self.arithmetic_dtype) - (1 << PROBABILITY_FRACTION)).abs()
         self.row_count.add_(error.numel())
-        self.row_error_sum.add_(error.sum())
+        self.row_error_sum.add_(error.sum(dtype=torch.int64))
         self.row_error_max.copy_(torch.maximum(self.row_error_max, error.max()))
+        return probabilities
+
+    def forward(self, x, dim=-1, **kwargs):
+        probabilities = self.probability_codes(x, dim)
         return probabilities.to(torch.float32) * 2.0 ** -PROBABILITY_FRACTION
 
     def fixed_stats(self):
         return {
-            'input_fraction_bits': SOFTMAX_INPUT_FRACTION,
+            'input_fraction_bits': self.input_fraction,
+            'input_bits': 8 if self.precision == 'f4' else FIXED_OPERATOR_BITS,
+            'input_quantization': 'after_row_max' if self.precision == 'f4' else 'before_row_max',
+            'intermediate_bits': torch.iinfo(self.arithmetic_dtype).bits,
             'inputs': self.total.item(),
             'input_saturated': self.input_saturated.item(),
             'exp_fraction_bits': EXP_FRACTION,

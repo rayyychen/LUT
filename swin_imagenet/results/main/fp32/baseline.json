@@ -7,7 +7,7 @@
   "subset_first_n": null,
   "top1_percent": 81.47,
   "top5_percent": 95.768,
-  "seconds": 59.188768624095246,
+  "seconds": 59.91739210789092,
   "batch_size": 32,
   "device": "cuda",
   "torch": "2.13.0+cu130",
@@ -25,8 +25,9 @@
   "lut_sha256": {},
   "torchvision": "0.28.0+cu130",
   "source_sha256": {
-    "evaluate.py": "58a08330e947faa7f919be1ba989696042eb9aaa9d4c821ea64e2a9d41bfa086",
-    "ops.py": "ded5f4eb77d07bd1b740050d40ce52a80a450cb4e012c314117b77b606531638"
+    "evaluate.py": "4a9fd4d8bd4052d5b446a14bf925a0899f8bcb3889a20427d0aee19b94c2744f",
+    "ops.py": "cc98bef92264f11df785e849720298ccb157f868dcf93ddcaa7b3f0982229770",
+    "fixed_ops.py": "cac2741d633d356ea52a40573f80ae324e4e4f34082426492302071b7ce72800"
   },
   "replacement_counts": {
     "gelu": 0,
