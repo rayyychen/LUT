@@ -127,6 +127,44 @@ class TestOps(unittest.TestCase):
             actual = layernorm_variance(codes, code_sum, mean, (-1,), elements)
             self.assertTrue(torch.equal(actual, expected), f'{elements} input elements')
 
+    def test_fixed_layernorm_12bit_changes_only_saturated_inputs(self):
+        original = nn.LayerNorm(1536)
+        reference = FixedLayerNorm(original, IntegerPWL('rsqrt', 8, 10))
+        narrow = FixedLayerNorm(original, IntegerPWL('rsqrt', 8, 10), input_bits=12)
+        x = torch.linspace(-32, 2047 / 64, 1536).repeat(2, 1)
+        x[1, :2] = torch.tensor([-40., 40.])
+        expected = reference.output_codes(x.clamp(-32, 2047 / 64))
+        torch.testing.assert_close(narrow.output_codes(x), expected, rtol=0, atol=0)
+        stats = narrow.fixed_stats()
+        self.assertEqual(stats['input_saturated'], 2)
+        self.assertEqual(stats['input_fraction_bits'], 6)
+        self.assertEqual(stats['square_accumulator_unsigned_bits'], 33)
+
+    def test_fixed_layernorm_f5_preserves_scale_and_extends_range(self):
+        elements = 1536
+        original = nn.LayerNorm(elements)
+        reference = FixedLayerNorm(original, IntegerPWL('rsqrt', 8, 10))
+        narrow = FixedLayerNorm(original, IntegerPWL('rsqrt', 8, 10), input_bits=12, input_fraction=5)
+        codes = torch.randint(-2048, 2048, (32, elements), generator=torch.Generator().manual_seed(5))
+        codes[0, ::2] = -2048
+        codes[0, 1::2] = 2047
+        code_sum = codes.sum(-1, keepdim=True)
+        total = code_sum << 9
+        mean = total.sign() * ((total.abs() + elements // 2) // elements)
+        centered = (codes << 9) - mean
+        expected = (centered.square().sum(-1, keepdim=True) + elements * 8) // (elements * 16)
+        actual = layernorm_variance(codes, code_sum, mean, (-1,), elements, input_fraction=5)
+        torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
+        x = codes.to(torch.float32) / 32
+        x[1, :2] = torch.tensor([-70., 70.])
+        expected_output = reference.output_codes(x.clamp(-64, 2047 / 32))
+        torch.testing.assert_close(narrow.output_codes(x), expected_output, rtol=0, atol=0)
+        stats = narrow.fixed_stats()
+        self.assertEqual(stats['input_saturated'], 2)
+        self.assertEqual(stats['input_fraction_bits'], 5)
+        self.assertEqual(stats['square_accumulator_unsigned_bits'], 33)
+
     def test_replace(self):
         m = nn.Sequential(nn.Linear(4, 4), nn.GELU(), nn.LayerNorm(4))
         _, _, count = replace_modules(m, 'gelu', 8, 8)
