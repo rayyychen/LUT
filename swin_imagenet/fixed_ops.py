@@ -13,7 +13,7 @@ SOFTMAX_F4_INPUT_FRACTION = 4
 EXP_FRACTION = 15
 PROBABILITY_FRACTION = 24
 LAYERNORM_INPUT_FRACTION = 6
-CENTERED_FRACTION = LAYERNORM_INPUT_FRACTION + 8
+CENTERED_FRACTION = 14
 VARIANCE_FRACTION = 24
 RSQRT_FRACTION = 20
 LAYERNORM_OUTPUT_FRACTION = 16
@@ -21,10 +21,10 @@ INPUT_MIN = -(1 << (FIXED_OPERATOR_BITS - 1))
 INPUT_MAX = (1 << (FIXED_OPERATOR_BITS - 1)) - 1
 
 
-def quantize_input(x, fraction_bits, dtype=torch.int64):
+def quantize_input(x, fraction_bits, dtype=torch.int64, *, minimum=INPUT_MIN, maximum=INPUT_MAX):
     rounded = torch.round(x * 2.0 ** fraction_bits)
-    saturated = (rounded < INPUT_MIN) | (rounded > INPUT_MAX)
-    return rounded.clamp(INPUT_MIN, INPUT_MAX).to(dtype), saturated
+    saturated = (rounded < minimum) | (rounded > maximum)
+    return rounded.clamp(minimum, maximum).to(dtype), saturated
 
 
 def scaled_positive_fixed(lut, x, fraction_bits, kind):
@@ -115,9 +115,9 @@ def quantize_parameter(parameter):
     return quantize_input(parameter, fraction_bits)[0], fraction_bits
 
 
-def layernorm_variance(codes, code_sum, mean, dims, elements):
-    """Return the original rounded F24 variance using an F6 square sum."""
-    extra_fraction = CENTERED_FRACTION - LAYERNORM_INPUT_FRACTION
+def layernorm_variance(codes, code_sum, mean, dims, elements, input_fraction=LAYERNORM_INPUT_FRACTION):
+    """Return the rounded F24 variance using a square sum at the input scale."""
+    extra_fraction = CENTERED_FRACTION - input_fraction
     anchor = (mean + (1 << (extra_fraction - 1))) >> extra_fraction
     remainder = mean - (anchor << extra_fraction)
     residual = codes - anchor
@@ -132,18 +132,27 @@ def layernorm_variance(codes, code_sum, mean, dims, elements):
     correction = ((leftover << (2 * extra_fraction))
                   - ((remainder * sum_residual) << (extra_fraction + 1))
                   + elements * remainder.square())
-    return ((quotient << (VARIANCE_FRACTION - 2 * LAYERNORM_INPUT_FRACTION))
+    return ((quotient << (VARIANCE_FRACTION - 2 * input_fraction))
             + (correction + divisor // 2) // divisor)
 
 
 class FixedLayerNorm(ApproxLayerNorm):
-    def __init__(self, original, lut):
+    def __init__(self, original, lut, *, input_bits=FIXED_OPERATOR_BITS, input_fraction=LAYERNORM_INPUT_FRACTION):
         super().__init__(original, lut)
+        if input_bits not in (12, FIXED_OPERATOR_BITS):
+            raise ValueError('Fixed LayerNorm requires a 12-bit or 16-bit input')
+        if input_fraction != LAYERNORM_INPUT_FRACTION and (input_bits, input_fraction) != (12, 5):
+            raise ValueError('Fixed LayerNorm supports F6 or 12-bit F5')
+        self.input_bits = input_bits
+        self.input_fraction = input_fraction
+        self.input_min = -(1 << (input_bits - 1))
+        self.input_max = (1 << (input_bits - 1)) - 1
         self.dims = tuple(range(-len(original.normalized_shape), 0))
         self.elements = math.prod(original.normalized_shape)
         # Variance is at most range**2 / 4. The integer anchor differs from
         # the exact mean by less than one input code, adding less than 1 per element.
-        square_sum_bound = self.elements * (((INPUT_MAX - INPUT_MIN) ** 2 + 3) // 4 + 1)
+        input_range = self.input_max - self.input_min
+        square_sum_bound = self.elements * ((input_range ** 2 + 3) // 4 + 1)
         self.square_accumulator_unsigned_bits = square_sum_bound.bit_length()
         self.epsilon = round(original.eps * (1 << VARIANCE_FRACTION))
         if self.epsilon < 1:
@@ -155,16 +164,17 @@ class FixedLayerNorm(ApproxLayerNorm):
         self.register_buffer('input_saturated', lut.count.new_zeros(()))
         self.register_buffer('inputs', lut.count.new_zeros(()))
 
-    def forward(self, x):
-        codes, saturated = quantize_input(x, LAYERNORM_INPUT_FRACTION)
+    def output_codes(self, x):
+        codes, saturated = quantize_input(
+            x, self.input_fraction, minimum=self.input_min, maximum=self.input_max)
         self.input_saturated.add_(saturated.sum())
         self.inputs.add_(codes.numel())
-        extra_fraction = CENTERED_FRACTION - LAYERNORM_INPUT_FRACTION
+        extra_fraction = CENTERED_FRACTION - self.input_fraction
         code_sum = codes.sum(self.dims, keepdim=True)
         total = code_sum << extra_fraction
         mean = total.sign() * ((total.abs() + self.elements // 2) // self.elements)
         centered = (codes << extra_fraction) - mean
-        variance = layernorm_variance(codes, code_sum, mean, self.dims, self.elements) + self.epsilon
+        variance = layernorm_variance(codes, code_sum, mean, self.dims, self.elements, self.input_fraction) + self.epsilon
         rsqrt, shift = scaled_positive_fixed(self.lut, variance, VARIANCE_FRACTION, 'rsqrt')
         rsqrt = rescale(rsqrt, RSQRT_FRACTION - shift)
         normalized = rescale(centered * rsqrt, LAYERNORM_OUTPUT_FRACTION - CENTERED_FRACTION - RSQRT_FRACTION)
@@ -172,10 +182,14 @@ class FixedLayerNorm(ApproxLayerNorm):
             normalized = rescale(normalized * self.weight_codes, -self.weight_fraction)
         if self.bias_codes is not None:
             normalized = normalized + self.bias_codes
-        return normalized.to(torch.float32) * 2.0 ** -LAYERNORM_OUTPUT_FRACTION
+        return normalized
+
+    def forward(self, x):
+        return self.output_codes(x).to(torch.float32) * 2.0 ** -LAYERNORM_OUTPUT_FRACTION
 
     def fixed_stats(self):
-        return {'input_fraction_bits': LAYERNORM_INPUT_FRACTION, 'variance_fraction_bits': VARIANCE_FRACTION,
+        return {'input_bits': self.input_bits, 'input_fraction_bits': self.input_fraction,
+                'variance_fraction_bits': VARIANCE_FRACTION,
                 'square_accumulator_unsigned_bits': self.square_accumulator_unsigned_bits,
                 'epsilon_code': self.epsilon, 'inputs': self.inputs.item(),
                 'input_saturated': self.input_saturated.item()}

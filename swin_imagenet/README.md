@@ -54,16 +54,26 @@ zero probability, and quantizes the remaining differences to signed 8-bit F4
 before using the same int32 arithmetic. Both use the e12b10 EXP and DIV tables
 with up to 49 elements per attention row.
 
+`layernorm12` uses the `int32` Softmax setting and changes only the signed
+LayerNorm activation input to 12-bit F6 (−32 to 31.984375). At 1,536 channels,
+the unsigned square-sum bound drops from 41 to 33 bits. The evaluator still
+uses int64 for LayerNorm and reports activation saturation per layer.
+`layernorm12_f5` keeps the 12-bit input and uses F5 (−64 to 63.96875),
+with the same 33-bit bound, F14 mean and F24 variance.
+
 On a CUDA machine, run from the repository root.
 
 ```bash
 conda activate myenv
 bash swin_imagenet/run_main.sh int32
 bash swin_imagenet/run_main.sh f4
+bash swin_imagenet/run_main.sh layernorm12
+bash swin_imagenet/run_main.sh layernorm12_f5
 ```
 
-Outputs go to `results/main/int32/` and `results/main/f4/` under
-`swin_imagenet/`. For a fresh int64 reproduction, set
+Outputs go to `results/main/<experiment>/` under `swin_imagenet/`. To
+reproduce recorded results with a different source revision, set `OUTPUT_DIR`
+to a fresh directory. For a fresh int64 reproduction, set
 `OUTPUT_DIR=swin_imagenet/results/reproductions/main/reference` and run
 `bash swin_imagenet/run_main.sh reference`.
 

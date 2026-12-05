@@ -1,6 +1,7 @@
 """Integer QPWL primitives and FP32 operator wrappers for Swin evaluation."""
 import json
 import math
+from functools import partial
 from pathlib import Path
 
 import torch
@@ -197,16 +198,23 @@ def lut_config(name, entries, bits, ln_entries=None, ln_bits=None):
 
 
 def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None, input_bits=8,
-                    fixed_operators=(), softmax_precision='reference'):
+                    fixed_operators=(), softmax_precision='reference', layernorm_input_bits=None,
+                    layernorm_input_fraction=None):
     layernorm_type = ApproxLayerNorm
     fixed_softmax = 'softmax' in fixed_operators
     narrow_softmax = softmax_precision != 'reference'
     if narrow_softmax and (not fixed_softmax or (entries, bits, input_bits) != (12, 10, 8)):
         raise ValueError('Narrow Softmax requires fixed Softmax with e12b10 tables and 8-bit LUT inputs')
+    if (layernorm_input_bits is not None or layernorm_input_fraction is not None) and 'layernorm' not in fixed_operators:
+        raise ValueError('LayerNorm input format requires fixed LayerNorm')
     if fixed_operators:
         from fixed_ops import FixedLayerNorm, FixedSoftmax
         if 'layernorm' in fixed_operators:
             layernorm_type = FixedLayerNorm
+            if layernorm_input_bits is not None:
+                layernorm_type = partial(layernorm_type, input_bits=layernorm_input_bits)
+            if layernorm_input_fraction is not None:
+                layernorm_type = partial(layernorm_type, input_fraction=layernorm_input_fraction)
     luts = {}
     device = next(model.parameters()).device
     for name in MODE_PRIMITIVES[mode]:

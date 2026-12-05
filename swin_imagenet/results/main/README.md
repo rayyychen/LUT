@@ -1,6 +1,6 @@
 # Swin-T 主線實驗
 
-**目前的結論**　Softmax 採 signed 32-bit 中間運算後，50,000 張的逐圖排名完全重現，Top-1／Top-5 維持 **81.396%／95.756%**。再把減最大值後的差值量化為 8-bit F4，分數為 **81.354%／95.750%**。主線採用 32-bit 等值設定。各組使用 8-bit LUT 入口，GELU／EXP／DIV 採 `e12b10`，RSQRT 採 `e8b10`。
+**目前的結論**　主線採用 Softmax 16-bit F7／int32 與 LayerNorm 16-bit F6，Top-1／Top-5 為 **81.396%／95.756%**。Softmax 改用 int32 後，50,000 張的逐圖排名與 int64 等值。LayerNorm 的 **12-bit F5** 在 **33-bit** 平方累加器上界下達到 **81.254%／95.622%**，比 12-bit F6 高 1.312／1.060 個百分點。各組使用 8-bit LUT 入口，GELU／EXP／DIV 採 `e12b10`，RSQRT 採 `e8b10`。
 
 ## 單算子結果一覽
 
@@ -105,4 +105,30 @@ bash swin_imagenet/run_main.sh f4
 
 ```bash
 OUTPUT_DIR=swin_imagenet/results/reproductions/main/reference bash swin_imagenet/run_main.sh reference
+```
+
+## LayerNorm 12-bit 入口
+
+固定主線的 Softmax、LUT、F24 變異數與 epsilon，只把 LayerNorm 的 signed 入口由 16-bit 降到 12-bit。量化步長仍為 1/64，可表示範圍縮到 −32 至 31.984375。最大 1,536 通道的平方累加器設計上界由 41 降到 33 個 unsigned bits，其餘 28 層降到 29–32 bits。LayerNorm 仍用 int64 進行軟體模擬。
+
+| Swin-T，50,000 張 | Top-1 | Top-5 | 相對主線 Δ（百分點） |
+|---|---:|---:|---:|
+| 16-bit F6 主線 | 81.396% | 95.756% | — |
+| 12-bit F6 | 79.942% | 94.562% | −1.454／−1.194 |
+| 12-bit F5 | 81.254% | 95.622% | −0.142／−0.134 |
+
+- **逐圖變動。** Top-1 有 1,637 張對→錯、910 張錯→對，淨少 727 張。Top-5 有 816 張對→錯、219 張錯→對，淨少 597 張。相對原生 FP32 分別下降 1.528／1.206 個百分點。 [逐圖配對統計](layernorm12/comparison.json)
+- **入口飽和。** 全模型有 0.0279% 的 LayerNorm 輸入飽和，主要集中在後段。最後的 `norm` 與 `features.6.norm` 分別達 0.6691% 和 0.6366%，合計占全部飽和值約七成。另取 64 張影像，29 層的 12-bit 輸出碼都與先裁切到相同範圍的 16-bit 路徑一致。 [各層完整統計](layernorm12/result.json)
+
+### 12-bit F5
+
+F5 把可表示範圍擴到 −64 至 63.96875，量化步長從 1/64 變為 1/32。F14 平均值、F24 變異數和 epsilon 沿用主線設定，平方累加器的保守上界維持 **33 bits**。軟體仍以 int64 模擬 LayerNorm。
+
+- **64 張 CUDA 小測。** 從驗證集索引 0 開始，每隔 782 張取一張。將同一層的輸入先捨入並裁切到 F5 格式，再送進 16-bit 參考路徑，29 層的輸出和 F5 路徑一致。F5 的飽和值總數與兩個主要飽和層各至少減半，再進入全量驗證。
+- **全量的入口飽和。** 12-bit F6 到 F5，全模型的 LayerNorm 入口飽和率從 0.0279% 降到 0.00612%，飽和值減少 78.1%。`features.6.norm` 從 0.6366% 降到 0.1359%，最後的 `norm` 從 0.6691% 降到 0.1607%。 [F5 各層統計](layernorm12_f5/result.json)
+- **全量的逐圖變動。** 相對 12-bit F6，F5 淨多答對 656 張 Top-1 和 530 張 Top-5。相對 16-bit 主線，Top-1 有 514 張對→錯、443 張錯→對，淨少 71 張；Top-5 淨少 67 張。F5 是目前表現較好的 33-bit 候選，預設仍保留 16-bit F6。 [F5 逐圖配對統計](layernorm12_f5/comparison.json)
+
+```bash
+bash swin_imagenet/run_main.sh layernorm12
+bash swin_imagenet/run_main.sh layernorm12_f5
 ```

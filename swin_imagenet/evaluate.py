@@ -12,7 +12,8 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, models
 import torch.nn.functional as F
 
-from fixed_ops import FIXED_INTERMEDIATE_BITS, FIXED_OPERATOR_BITS, FixedLayerNorm, FixedSoftmax
+from fixed_ops import (FIXED_INTERMEDIATE_BITS, FIXED_OPERATOR_BITS, LAYERNORM_INPUT_FRACTION,
+                       FixedLayerNorm, FixedSoftmax)
 from ops import (LUT_ARITHMETIC, LUT_INPUT_BITS, MODE_PRIMITIVES, ApproxGELU, ApproxLayerNorm,
                  IntegerPWL, lut_config, replace_modules)
 
@@ -47,6 +48,10 @@ def check_existing(args):
         stale.append('fixed_operators')
     if result.get('softmax_precision', 'reference') != args.softmax_precision:
         stale.append('softmax_precision')
+    if result.get('layernorm_input_bits', FIXED_OPERATOR_BITS) != (args.layernorm_input_bits or FIXED_OPERATOR_BITS):
+        stale.append('layernorm_input_bits')
+    if result.get('layernorm_input_fraction_bits', LAYERNORM_INPUT_FRACTION) != args.layernorm_input_fraction:
+        stale.append('layernorm_input_fraction_bits')
     if args.save_predictions:
         if 'predictions_file' not in result:
             stale.append('predictions_file')
@@ -96,6 +101,10 @@ def main():
                         help='Use integer intermediates for the named replacements')
     parser.add_argument('--softmax-precision', choices=['reference', 'int32', 'f4'], default='reference',
                         help='Fixed Softmax path: 16-bit F7 with int64 or int32, or post-max 8-bit F4 with int32')
+    parser.add_argument('--layernorm-input-bits', type=int, choices=[12, FIXED_OPERATOR_BITS],
+                        help='Signed fixed LayerNorm input width (default: 16)')
+    parser.add_argument('--layernorm-input-fraction', type=int, choices=[5, LAYERNORM_INPUT_FRACTION],
+                        help='Fractional bits for fixed LayerNorm (default: 6)')
     parser.add_argument('--ln-entries', type=int, choices=[8, 10, 12, 16], help='Independent rsqrt entries; defaults to --entries')
     parser.add_argument('--ln-bits', type=int, choices=[8, 10, 12], help='Independent rsqrt bits; defaults to --bits')
     parser.add_argument('--save-predictions', action='store_true', help='Save ordered top-5 predictions beside output JSON')
@@ -112,6 +121,11 @@ def main():
     fixed_primitives = {'softmax': 'exp', 'layernorm': 'rsqrt'}
     if any(fixed_primitives[name] not in MODE_PRIMITIVES[args.mode] for name in args.fixed_operators):
         parser.error('--fixed-operators must name replacements enabled by --mode')
+    if (args.layernorm_input_bits is not None or args.layernorm_input_fraction is not None) and 'layernorm' not in args.fixed_operators:
+        parser.error('LayerNorm input options require fixed LayerNorm')
+    args.layernorm_input_fraction = args.layernorm_input_fraction or LAYERNORM_INPUT_FRACTION
+    if args.layernorm_input_fraction == 5 and args.layernorm_input_bits != 12:
+        parser.error('--layernorm-input-fraction 5 requires --layernorm-input-bits 12')
     if args.softmax_precision != 'reference' and (
         'softmax' not in args.fixed_operators or (args.entries, args.bits, args.input_bits) != (12, 10, 8)
     ):
@@ -155,7 +169,8 @@ def main():
     luts, softmax, replacements = replace_modules(
         model, args.mode, args.entries, args.bits, ln_entries=args.ln_entries,
         ln_bits=args.ln_bits, input_bits=args.input_bits, fixed_operators=args.fixed_operators,
-        softmax_precision=args.softmax_precision)
+        softmax_precision=args.softmax_precision, layernorm_input_bits=args.layernorm_input_bits,
+        layernorm_input_fraction=args.layernorm_input_fraction if 'layernorm' in args.fixed_operators else None)
     correct1 = correct5 = total = 0
     prediction_rows = []
     start = time.perf_counter()
@@ -206,7 +221,7 @@ def main():
         result['softmax_input_count'] = softmax.total.item()
     if args.fixed_operators:
         result['fixed_operators'] = args.fixed_operators
-        if args.softmax_precision == 'reference':
+        if args.softmax_precision == 'reference' and args.layernorm_input_bits in (None, FIXED_OPERATOR_BITS):
             result['fixed_operator_input_bits'] = FIXED_OPERATOR_BITS
             result['fixed_intermediate_bits'] = FIXED_INTERMEDIATE_BITS
         result['fixed_operator_stats'] = {}
@@ -214,6 +229,8 @@ def main():
             result['softmax_precision'] = args.softmax_precision
             result['fixed_operator_stats']['softmax'] = softmax.fixed_stats()
         if 'layernorm' in args.fixed_operators:
+            result['layernorm_input_bits'] = args.layernorm_input_bits or FIXED_OPERATOR_BITS
+            result['layernorm_input_fraction_bits'] = args.layernorm_input_fraction
             result['fixed_operator_stats']['layernorm'] = {
                 name: module.fixed_stats() for name, module in model.named_modules()
                 if isinstance(module, FixedLayerNorm)}

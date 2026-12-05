@@ -1,0 +1,46 @@
+{
+  "candidate": "result.json",
+  "image_count": 50000,
+  "comparisons": [
+    {
+      "baseline": "../int32/result.json",
+      "top1_delta_pp": -1.454,
+      "top5_delta_pp": -1.194,
+      "top1_transitions": {
+        "both_correct": 39061,
+        "correct_to_wrong": 1637,
+        "wrong_to_correct": 910,
+        "both_wrong": 8392,
+        "top1_prediction_changed": 3984
+      },
+      "top5_transitions": {
+        "both_correct": 47062,
+        "correct_to_wrong": 816,
+        "wrong_to_correct": 219,
+        "both_wrong": 1903,
+        "top1_prediction_changed": 3984
+      },
+      "ordered_top5_changed": 48095
+    },
+    {
+      "baseline": "../fp32/baseline.json",
+      "top1_delta_pp": -1.528,
+      "top5_delta_pp": -1.206,
+      "top1_transitions": {
+        "both_correct": 39090,
+        "correct_to_wrong": 1645,
+        "wrong_to_correct": 881,
+        "both_wrong": 8384,
+        "top1_prediction_changed": 3987
+      },
+      "top5_transitions": {
+        "both_correct": 47067,
+        "correct_to_wrong": 817,
+        "wrong_to_correct": 214,
+        "both_wrong": 1902,
+        "top1_prediction_changed": 3987
+      },
+      "ordered_top5_changed": 48122
+    }
+  ]
+}
