@@ -31,7 +31,7 @@ Data comes from either:
 ## Main Swin-T configuration
 
 Use 8-bit LUT inputs, `e12b10` for GELU, EXP and DIV, and `e8b10` for RSQRT.
-Softmax and LayerNorm use integer interiors with signed 16-bit inputs.
+The reference Softmax and LayerNorm use integer interiors with signed 16-bit inputs.
 The [main experiment plan](results/main/README.md) gives the selection from the
 original sweeps, the full-validation command and the next bit-width check.
 
@@ -46,6 +46,26 @@ restores the mean's fractional contribution before rounding to F24. The
 unsigned square accumulator needs at most 41 bits for Swin-T's widest
 LayerNorm (1,536 elements). The evaluator reports this bound per layer and
 uses PyTorch int64 tensors to simulate the arithmetic.
+
+The two precision runs change only Softmax. `int32` keeps the 16-bit F7 input
+and uses signed int32 for the Softmax arithmetic, including both LUTs.
+`f4` subtracts the row maximum at the FP32 boundary, clips the EXP tail to
+zero probability, and quantizes the remaining differences to signed 8-bit F4
+before using the same int32 arithmetic. Both use the e12b10 EXP and DIV tables
+with up to 49 elements per attention row.
+
+On a CUDA machine, run from the repository root.
+
+```bash
+conda activate myenv
+bash swin_imagenet/run_main.sh int32
+bash swin_imagenet/run_main.sh f4
+```
+
+Outputs go to `results/main/int32/` and `results/main/f4/` under
+`swin_imagenet/`. For a fresh int64 reproduction, set
+`OUTPUT_DIR=swin_imagenet/results/reproductions/main/reference` and run
+`bash swin_imagenet/run_main.sh reference`.
 
 Run the CPU tests with random weights using the command below.
 

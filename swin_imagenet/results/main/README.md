@@ -1,6 +1,6 @@
 # Swin-T 主線實驗
 
-**目前的結論**　LUT 入口統一 8-bit，GELU／EXP／DIV 採 `e12b10`，RSQRT 採 `e8b10`。三個單算子的選型已完成。完整 e12 整數組合的 50,000 張結果待跑。
+**目前的結論**　Softmax 採 signed 32-bit 中間運算後，50,000 張的逐圖排名完全重現，Top-1／Top-5 維持 **81.396%／95.756%**。再把減最大值後的差值量化為 8-bit F4，分數為 **81.354%／95.750%**。主線採用 32-bit 等值設定。各組使用 8-bit LUT 入口，GELU／EXP／DIV 採 `e12b10`，RSQRT 採 `e8b10`。
 
 ## 單算子結果一覽
 
@@ -31,7 +31,7 @@
 
 1. **先固定 8-bit LUT 輸入。** [後續組合對照](../archive/rsqrt_b10/summary.md)顯示，輸入升到 10-bit 後，在 `e16b10` 全替換組的 Top-1／Top-5 增加 0.016／0.024 pp，在 `e10b8` 全替換組則下降 0.022／0.010 pp。這些既有組合的結果支持先以資料路徑較窄的 8-bit 往下做。
 2. **用單算子結果挑表。** 在 8-bit LUT 輸入下，`e12b10` 的 GELU 和 Softmax Top-1 各距 `e16b10` 5 張和 9 張，每張 LUT 可少 4 段。Softmax 的 `e10b10` Top-1 其實多 1 張，Top-5 同分。GELU 從 `e10b10` 到 `e12b10` 則多 13 張，因此採一組共用的 GELU／EXP／DIV 設定 `e12b10`。LayerNorm 採 `e8b10`，升到 `e12b10` 只多 2 張 Top-1。b12 仍有可見的個別增益，例如 GELU 的 `e12b12` 比 `e12b10` 多 16 張 Top-1，Top-5 少 5 張。這裡選 b10，取捨是較窄的係數與斷點，以及三個算子接近 FP32 的單獨替換分數。
-3. **從選定點往下做整數化。** 先前 `e16b10` 原型把 Softmax、LayerNorm 都整數化後，相對同表格 LUT-core，Top-1 +0.002 pp、Top-5 −0.048 pp。這提供了下一步的量級，也顯示完整組合仍要量 Top-5。本輪會直接測所選 LUT 的完整組合，建立後續縮位寬的參考點。
+3. **從選定點往下做整數化。** 先前 `e16b10` 原型把 Softmax、LayerNorm 都整數化後，相對同表格 LUT-core，Top-1 +0.002 pp、Top-5 −0.048 pp，因此完整組合也一起量測 Top-5。現在以所選 LUT 的完整整數組合建立後續縮位寬的參考點。
 
 ## 組合替換與跨模型結果
 
@@ -45,23 +45,64 @@ Swin-T 先比較了 **GELU＋Softmax** 和 **GELU＋Softmax＋LayerNorm**。例�
 | Swin-S | 83.190%／96.360% | 83.212%／96.414% | +0.022／+0.054 | 83.212%／96.406% | +0.022／+0.046 |
 | Swin-V2-T | 82.068%／96.132% | 82.020%／96.082% | −0.048／−0.050 | 82.022%／96.072% | −0.046／−0.060 |
 
-這批結果顯示，同一組 LUT 全替換能在三個 backbone 上運行，三者的 Top-1 與各自 FP32 相差至多 0.106 pp。Swin-S 兩項略升，Swin-V2-T 兩項略降。這批跨模型結果對應較早的 LUT-core 設定，主線 e12 的完整整數組合目前待跑。 [8-bit 原始結果](../archive/input8/summary.md) · [10-bit 原始結果](../archive/input10/summary.md)
+這批結果顯示，同一組 LUT 全替換能在三個 backbone 上運行，三者的 Top-1 與各自 FP32 相差至多 0.106 pp。Swin-S 兩項略升，Swin-V2-T 兩項略降。這批跨模型結果對應較早的 LUT-core 設定。 [8-bit 原始結果](../archive/input8/summary.md) · [10-bit 原始結果](../archive/input10/summary.md)
 
-## 接下來的實驗順序
+## 主線 e12 完整整數組合
 
-| 順序 | 實驗 | 完成條件 |
-|---|---|---|
-| 1 | **建立 e12 整數參考點。** Swin-T 預訓練權重 `IMAGENET1K_V1`，8-bit LUT 輸入，GELU／EXP／DIV `e12b10`，RSQRT `e8b10`。Softmax、LayerNorm 都整數化，保留 signed 16-bit 算子入口（F7／F6），LayerNorm 採用上界為 41-bit unsigned 的新版平方累加。 | 完成 50,000 張，報告相對 [原生 FP32](fp32/baseline.json) 的 Top-1、Top-5 和逐圖變化。保存設定、預測、日誌及飽和數。 |
-| 2 | **只縮 Softmax 的中間資料路徑到 32-bit。** 沿用步驟 1 的表格、輸入位寬、捨入和 LayerNorm。按目前 e12 表格與 49 元素視窗計算，EXP 和最多 21 bits，EXP × reciprocal 的未縮放乘積上界為 23 bits。 | 核對各中間階段的位寬，包含位移、遮罩、全遮罩列及 LUT 邊界。驗證輸出與原版逐值相同。通過後把 32-bit 納入主線；只有在發現數值變動時，才另做完整準確率對照。 |
-| 3（依硬體需求） | **若介面還要更窄，只測一個 Softmax 8-bit 候選。** 在減去列最大值後量化，以固定的 `[-8, 0]` EXP 區間設計量化，LayerNorm 維持 16-bit。 | 先核對遮罩和尾端截斷，再與步驟 2 逐圖配對，報告 Top-1、Top-5 及列和誤差。LayerNorm 的 41-bit 平方累加若在硬體實作中成為瓶頸，再單獨設計縮減。 |
+Swin-T 使用 ImageNet-1K 的 50,000 張驗證圖。Softmax 和 LayerNorm 內部整數化，算子入口都是 signed 16-bit（Softmax F7、LayerNorm F6），邊界維持 FP32，中間運算以 int64 模擬。以下 Δ 為實驗分數減去同批原生 FP32。
 
-步驟 1 的執行腳本已就緒。這組設定已用 12 張 ImageNet 驗證圖確認路徑可執行，完整分數待測。步驟 2 已有位寬推算與驗證條件，32-bit 資料路徑待實作。步驟 3 視硬體需求啟動。41-bit 是平方累加器的硬體位寬上界，現行 PyTorch 參考程式使用 int64 模擬。
+| 組別 | Top-1 | Top-5 | Δ Top-1／Top-5（pp） |
+|---|---:|---:|---:|
+| 同批原生 FP32 | 81.470% | 95.768% | — |
+| 主線 e12 整數組合 | 81.396% | 95.756% | **−0.074／−0.012** |
 
-## 主線執行指令
+| 逐圖配對 | 對 → 錯 | 錯 → 對 | 淨變動 |
+|---|---:|---:|---:|
+| Top-1 | 213 | 176 | −37 張 |
+| Top-5 | 81 | 75 | −6 張 |
 
-在儲存庫根目錄、具備 CUDA 的機器上執行。JSON、逐圖預測 CSV 和執行日誌會放在 `main/reference/`。
+共有 649 張（1.298%）的首選類別變了。兩組逐圖預測的 SHA-256、索引、標籤和準確率皆已核對。同批 FP32 與先前基準的逐圖預測檔位元組完全一致，主線已合併為一份基準，並採用這次補跑的執行紀錄。 [同批 FP32](fp32/baseline.json) · [主線原始結果](reference/result.json) · [逐圖配對統計](reference/comparison.json)
+
+- **與前一版 e16 整數組合相比**，Top-1 從 81.402% 到 81.396%（−0.006 pp，淨少 3 張），Top-5 從 95.708% 到 95.756%（+0.048 pp，淨多 24 張）。GELU／EXP／DIV 的 LUT 都各少四段，LayerNorm 同時換用了新版平方累加公式。這組比較支持用 e12 往下做，分數差異對應整套設定。 [e16 原始結果](../archive/rsqrt_b10/input8/fixed_both.json)
+- **算子入口與 LUT 入口各自統計。** Softmax 和 29 個 LayerNorm 的 16-bit 入口都零飽和。四張 LUT 的 `outside` 計數均為 0，8-bit 量化仍有端點飽和，例如 DIV 約 0.115%。Softmax 約 22.344 億列，列和距 1 的平均絕對誤差是 0.005365，最大 0.022016。LayerNorm 最大的平方累加器設計上界是 unsigned 41-bit。 [主線原始結果](reference/result.json)
+
+## Softmax 縮位寬結果
+
+兩個新設定各跑完同一套 50,000 張，沿用相同的 LUT、LayerNorm 與 Q24 輸出。下表的 Δ 以 e12 整數參考為準。
+
+| Softmax 設定 | Top-1 | Top-5 | Δ Top-1／Top-5（pp） |
+|---|---:|---:|---:|
+| 16-bit F7 輸入、int64 中間運算 | 81.396% | 95.756% | — |
+| 16-bit F7 輸入、int32 中間運算 | **81.396%** | **95.756%** | 0.000／0.000 |
+| 減最大值後 8-bit F4、int32 中間運算 | 81.354% | 95.750% | −0.042／−0.006 |
+
+- **32-bit 等值組**的 50,000 張 Top-5 排名檔與 int64 版位元組完全一致，因此兩組共用一份預測檔。Softmax 算術與 EXP／DIV LUT 使用 int32，統計計數器使用 int64。 [32-bit 結果](int32/result.json)
+- **8-bit F4 組**在 FP32 邊界先減去列最大值，再量化 `[-8, 0]` 內的差值。相對同機的 32-bit F7 組，214 張首選類別改變。Top-1 有 75 張對→錯、54 張錯→對，淨少 21 張；Top-5 有 33 張對→錯、30 張錯→對，淨少 3 張。兩組列和平均絕對誤差取六位小數都是 0.005365。對原生 FP32，F4 的 Top-1／Top-5 分別下降 0.116／0.018 pp。 [F4 結果](f4/result.json) · [F4 逐圖預測](f4/result.predictions.csv)
+
+### 32-bit 位寬驗證
+
+目前 e12 表格與 49 元素視窗下，枚舉 F7 的有效 EXP 輸入碼與所有可能分母的整數區間，得到這幾個非負中間值的保守上界。列內所有機率共用同一個倒數與縮放位移，利用這點可以直接對列和設上界，再計入每一項的捨入誤差。
+
+| Softmax 階段 | 整數上界 | 可容納上界的 unsigned 位寬 |
+|---|---:|---:|
+| F15 EXP 累加 | 1,596,224 | 21 bits |
+| EXP × 倒數（重新縮放前） | 8,339,456 | 23 bits |
+| Q24 機率碼列和（含捨入） | 17,049,611 | 25 bits |
+
+第一輪以 signed 32-bit 驗證等值。已枚舉 1,025 個有效 EXP 差值碼與 1,563,649 個分母碼，兩種位寬的 LUT 結果和縮放位移都相同。CUDA 上另取 64 張分散在驗證集各處的影像，96 次 attention 呼叫的 Softmax 整數機率碼與兩版模型的 logits 都完全相同。若硬體針對各階段配置暫存器，可用表中的 unsigned 位寬作為設計起點。LayerNorm 的 41-bit 平方累加先維持。
+
+## 執行 Softmax 精度實驗
+
+在儲存庫根目錄、具備 CUDA 的機器上執行。結果分別放在 `main/int32/` 和 `main/f4/`。
 
 ```bash
 conda activate myenv
-bash swin_imagenet/run_main.sh
+bash swin_imagenet/run_main.sh int32
+bash swin_imagenet/run_main.sh f4
+```
+
+如需用目前程式重跑 int64 參考，將輸出放到重現實驗目錄。
+
+```bash
+OUTPUT_DIR=swin_imagenet/results/reproductions/main/reference bash swin_imagenet/run_main.sh reference
 ```
