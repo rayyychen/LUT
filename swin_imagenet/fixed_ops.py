@@ -3,11 +3,12 @@ import math
 
 import torch
 
-from ops import ApproxLayerNorm, ApproxSoftmax, SHIFT_RANGES, rescale
+from ops import ApproxGELU, ApproxLayerNorm, ApproxSoftmax, SHIFT_RANGES, rescale
 
 
 FIXED_OPERATOR_BITS = 16
 FIXED_INTERMEDIATE_BITS = 64
+GELU_INPUT_FRACTION = 5
 SOFTMAX_INPUT_FRACTION = 7
 SOFTMAX_F4_INPUT_FRACTION = 4
 EXP_FRACTION = 15
@@ -41,6 +42,51 @@ def scaled_positive_fixed(lut, x, fraction_bits, kind):
         threshold >>= up_step
     value, output_shift = lut.forward_fixed(x, fraction_bits, shift)
     return value, output_shift + (shift // 2 if kind == 'rsqrt' else shift)
+
+
+class FixedGELU(ApproxGELU):
+    def __init__(self, lut, *, input_bits=FIXED_OPERATOR_BITS):
+        super().__init__(lut)
+        if (lut.input_bits, lut.input_shift, lut.lo, lut.hi) != (8, GELU_INPUT_FRACTION, -4, 4):
+            raise ValueError('Fixed GELU requires an 8-bit F5 LUT on [-4, 4]')
+        if input_bits not in (12, FIXED_OPERATOR_BITS):
+            raise ValueError('Fixed GELU requires a 12-bit or 16-bit input')
+        self.input_bits = input_bits
+        self.input_min = -(1 << (input_bits - 1))
+        self.input_max = (1 << (input_bits - 1)) - 1
+        self.lo_code = round(lut.lo * (1 << GELU_INPUT_FRACTION))
+        self.hi_code = round(lut.hi * (1 << GELU_INPUT_FRACTION))
+        for name in ('inputs', 'input_saturated', 'positive_input_saturated'):
+            self.register_buffer(name, self.positive_tail.new_zeros(()))
+        self.register_buffer('max_input', self.positive_tail.new_full((), -torch.inf, dtype=torch.float32))
+
+    def output_codes(self, x):
+        codes, saturated = quantize_input(
+            x, GELU_INPUT_FRACTION, torch.int16, minimum=self.input_min, maximum=self.input_max)
+        negative = codes < self.lo_code
+        positive = codes > self.hi_code
+        self.inputs.add_(codes.numel())
+        self.input_saturated.add_(saturated.sum())
+        self.positive_input_saturated.add_((saturated & positive).sum())
+        if x.numel():
+            self.max_input.copy_(torch.maximum(self.max_input, x.amax()))
+        self.negative_tail.add_(negative.sum())
+        self.positive_tail.add_(positive.sum())
+        values, shifts = self.lut.forward_fixed(codes.clamp(self.lo_code, self.hi_code), GELU_INPUT_FRACTION)
+        values = torch.where(positive, codes, values.masked_fill(negative, 0))
+        shifts = shifts.masked_fill(negative | positive, GELU_INPUT_FRACTION)
+        return values, shifts
+
+    def forward(self, x):
+        values, shifts = self.output_codes(x)
+        return torch.ldexp(values.to(torch.float32), -shifts.to(torch.int32))
+
+    def fixed_stats(self):
+        return {'input_bits': self.input_bits, 'input_fraction_bits': GELU_INPUT_FRACTION,
+                'inputs': self.inputs.item(), 'input_saturated': self.input_saturated.item(),
+                'positive_input_saturated': self.positive_input_saturated.item(),
+                'max_input': self.max_input.item(),
+                'negative_tail': self.negative_tail.item(), 'positive_tail': self.positive_tail.item()}
 
 
 class FixedSoftmax(ApproxSoftmax):

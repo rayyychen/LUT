@@ -13,7 +13,7 @@ from torchvision import datasets, models
 import torch.nn.functional as F
 
 from fixed_ops import (FIXED_INTERMEDIATE_BITS, FIXED_OPERATOR_BITS, LAYERNORM_INPUT_FRACTION,
-                       FixedLayerNorm, FixedSoftmax)
+                       FixedGELU, FixedLayerNorm, FixedSoftmax)
 from ops import (LUT_ARITHMETIC, LUT_INPUT_BITS, MODE_PRIMITIVES, ApproxGELU, ApproxLayerNorm,
                  IntegerPWL, lut_config, replace_modules)
 
@@ -46,6 +46,8 @@ def check_existing(args):
     stale = [key for key, value in expected.items() if result.get(key) != value]
     if result.get('fixed_operators', []) != args.fixed_operators:
         stale.append('fixed_operators')
+    if result.get('gelu_input_bits', FIXED_OPERATOR_BITS) != (args.gelu_input_bits or FIXED_OPERATOR_BITS):
+        stale.append('gelu_input_bits')
     if result.get('softmax_precision', 'reference') != args.softmax_precision:
         stale.append('softmax_precision')
     if result.get('layernorm_input_bits', FIXED_OPERATOR_BITS) != (args.layernorm_input_bits or FIXED_OPERATOR_BITS):
@@ -97,8 +99,10 @@ def main():
     parser.add_argument('--bits', type=int, choices=[8, 10, 12], default=8)
     parser.add_argument('--input-bits', type=int, choices=LUT_INPUT_BITS, default=8,
                         help='LUT input width, independent of --bits')
-    parser.add_argument('--fixed-operators', nargs='+', choices=['softmax', 'layernorm'], default=[],
+    parser.add_argument('--fixed-operators', nargs='+', choices=['gelu', 'softmax', 'layernorm'], default=[],
                         help='Use integer intermediates for the named replacements')
+    parser.add_argument('--gelu-input-bits', type=int, choices=[12, FIXED_OPERATOR_BITS],
+                        help='Signed fixed GELU input width at F5 (default: 16)')
     parser.add_argument('--softmax-precision', choices=['reference', 'int32', 'f4'], default='reference',
                         help='Fixed Softmax path: 16-bit F7 with int64 or int32, or post-max 8-bit F4 with int32')
     parser.add_argument('--layernorm-input-bits', type=int, choices=[12, FIXED_OPERATOR_BITS],
@@ -118,9 +122,13 @@ def main():
     if args.batch_size < 1 or args.workers < 0 or (args.max_images is not None and args.max_images < 1):
         parser.error('batch size and max images must be positive; workers must be nonnegative')
     args.fixed_operators = sorted(set(args.fixed_operators))
-    fixed_primitives = {'softmax': 'exp', 'layernorm': 'rsqrt'}
+    fixed_primitives = {'gelu': 'gelu', 'softmax': 'exp', 'layernorm': 'rsqrt'}
     if any(fixed_primitives[name] not in MODE_PRIMITIVES[args.mode] for name in args.fixed_operators):
         parser.error('--fixed-operators must name replacements enabled by --mode')
+    if 'gelu' in args.fixed_operators and args.input_bits != 8:
+        parser.error('Fixed GELU requires 8-bit LUT input')
+    if args.gelu_input_bits is not None and 'gelu' not in args.fixed_operators:
+        parser.error('--gelu-input-bits requires fixed GELU')
     if (args.layernorm_input_bits is not None or args.layernorm_input_fraction is not None) and 'layernorm' not in args.fixed_operators:
         parser.error('LayerNorm input options require fixed LayerNorm')
     args.layernorm_input_fraction = args.layernorm_input_fraction or LAYERNORM_INPUT_FRACTION
@@ -170,7 +178,8 @@ def main():
         model, args.mode, args.entries, args.bits, ln_entries=args.ln_entries,
         ln_bits=args.ln_bits, input_bits=args.input_bits, fixed_operators=args.fixed_operators,
         softmax_precision=args.softmax_precision, layernorm_input_bits=args.layernorm_input_bits,
-        layernorm_input_fraction=args.layernorm_input_fraction if 'layernorm' in args.fixed_operators else None)
+        layernorm_input_fraction=args.layernorm_input_fraction if 'layernorm' in args.fixed_operators else None,
+        gelu_input_bits=args.gelu_input_bits)
     correct1 = correct5 = total = 0
     prediction_rows = []
     start = time.perf_counter()
@@ -211,7 +220,7 @@ def main():
         'gelu': sum(isinstance(m, ApproxGELU) for m in model.modules()),
         'layernorm': sum(isinstance(m, ApproxLayerNorm) for m in model.modules()),
         'softmax_function_override': softmax is not None}
-    if 'gelu' in luts:
+    if 'gelu' in luts and 'gelu' not in args.fixed_operators:
         result['gelu_raw_tail_counts'] = {
             'negative': sum(m.negative_tail.item() for m in model.modules() if isinstance(m, ApproxGELU)),
             'positive': sum(m.positive_tail.item() for m in model.modules() if isinstance(m, ApproxGELU)),
@@ -221,10 +230,17 @@ def main():
         result['softmax_input_count'] = softmax.total.item()
     if args.fixed_operators:
         result['fixed_operators'] = args.fixed_operators
-        if args.softmax_precision == 'reference' and args.layernorm_input_bits in (None, FIXED_OPERATOR_BITS):
+        if (args.softmax_precision == 'reference'
+                and args.layernorm_input_bits in (None, FIXED_OPERATOR_BITS)
+                and args.gelu_input_bits in (None, FIXED_OPERATOR_BITS)):
             result['fixed_operator_input_bits'] = FIXED_OPERATOR_BITS
             result['fixed_intermediate_bits'] = FIXED_INTERMEDIATE_BITS
         result['fixed_operator_stats'] = {}
+        if 'gelu' in args.fixed_operators:
+            result['gelu_input_bits'] = args.gelu_input_bits or FIXED_OPERATOR_BITS
+            result['fixed_operator_stats']['gelu'] = {
+                name: module.fixed_stats() for name, module in model.named_modules()
+                if isinstance(module, FixedGELU)}
         if isinstance(softmax, FixedSoftmax):
             result['softmax_precision'] = args.softmax_precision
             result['fixed_operator_stats']['softmax'] = softmax.fixed_stats()

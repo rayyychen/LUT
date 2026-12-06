@@ -1,0 +1,22 @@
+{
+  "baseline": "../gelu16_f5/result.json",
+  "candidate": "result.json",
+  "image_count": 50000,
+  "top1_delta_pp": 0.0,
+  "top5_delta_pp": 0.0,
+  "top1_transitions": {
+    "both_correct": 40633,
+    "correct_to_wrong": 0,
+    "wrong_to_correct": 0,
+    "both_wrong": 9367,
+    "top1_prediction_changed": 0
+  },
+  "top5_transitions": {
+    "both_correct": 47807,
+    "correct_to_wrong": 0,
+    "wrong_to_correct": 0,
+    "both_wrong": 2193,
+    "top1_prediction_changed": 0
+  },
+  "ordered_top5_changed": 0
+}

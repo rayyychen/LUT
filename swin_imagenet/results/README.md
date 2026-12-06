@@ -1,6 +1,6 @@
 # Swin ImageNet 實驗結果
 
-從 [`main/`](main/README.md) 開始。這裡收錄 72 組單算子比較與折線圖、跨模型組合結果，以及 e12 整數參考、同批 FP32、Softmax 縮位寬與 LayerNorm 12-bit F5／F6 的結果。
+完整主線報告在 [repo 根目錄的 README](../../README.md)。圖表、同批 FP32 基準、逐圖預測和各輪原始結果放在 [`main/`](main/)。
 
 | 資料夾 | 內容 |
 |---|---|

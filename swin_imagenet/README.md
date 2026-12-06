@@ -32,8 +32,8 @@ Data comes from either:
 
 Use 8-bit LUT inputs, `e12b10` for GELU, EXP and DIV, and `e8b10` for RSQRT.
 The reference Softmax and LayerNorm use integer interiors with signed 16-bit inputs.
-The [main experiment plan](results/main/README.md) gives the selection from the
-original sweeps, the full-validation command and the next bit-width check.
+The [repository README](../README.md) presents the main results, how the LUTs
+were selected, and how to rerun the experiments.
 
 The prototype quantizes the FP32 operator inputs to signed 16-bit with seven
 fractional bits for Softmax and six for LayerNorm. Both paths use int64
@@ -61,6 +61,15 @@ uses int64 for LayerNorm and reports activation saturation per layer.
 `layernorm12_f5` keeps the 12-bit input and uses F5 (−64 to 63.96875),
 with the same 33-bit bound, F14 mean and F24 variance.
 
+`gelu16_f5` starts from `layernorm12_f5` and quantizes GELU activations to
+signed 16-bit F5 before testing the ±4 thresholds in integer codes. The
+center uses the same 8-bit F5 LUT. The positive tail carries the F5 input
+code through and the negative tail returns zero. The operator converts
+its output to FP32 for the following layer.
+`gelu12_f5` keeps the same F5 step and narrows the GELU input to signed
+12-bit (−64 to 63.96875). The evaluator records the largest raw input and
+both total and positive input saturation per GELU layer.
+
 On a CUDA machine, run from the repository root.
 
 ```bash
@@ -69,6 +78,8 @@ bash swin_imagenet/run_main.sh int32
 bash swin_imagenet/run_main.sh f4
 bash swin_imagenet/run_main.sh layernorm12
 bash swin_imagenet/run_main.sh layernorm12_f5
+bash swin_imagenet/run_main.sh gelu16_f5
+bash swin_imagenet/run_main.sh gelu12_f5
 ```
 
 Outputs go to `results/main/<experiment>/` under `swin_imagenet/`. To

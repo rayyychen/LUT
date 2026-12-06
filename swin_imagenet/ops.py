@@ -199,7 +199,8 @@ def lut_config(name, entries, bits, ln_entries=None, ln_bits=None):
 
 def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None, input_bits=8,
                     fixed_operators=(), softmax_precision='reference', layernorm_input_bits=None,
-                    layernorm_input_fraction=None):
+                    layernorm_input_fraction=None, gelu_input_bits=None):
+    gelu_type = ApproxGELU
     layernorm_type = ApproxLayerNorm
     fixed_softmax = 'softmax' in fixed_operators
     narrow_softmax = softmax_precision != 'reference'
@@ -207,8 +208,14 @@ def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None
         raise ValueError('Narrow Softmax requires fixed Softmax with e12b10 tables and 8-bit LUT inputs')
     if (layernorm_input_bits is not None or layernorm_input_fraction is not None) and 'layernorm' not in fixed_operators:
         raise ValueError('LayerNorm input format requires fixed LayerNorm')
+    if gelu_input_bits is not None and 'gelu' not in fixed_operators:
+        raise ValueError('GELU input width requires fixed GELU')
     if fixed_operators:
-        from fixed_ops import FixedLayerNorm, FixedSoftmax
+        from fixed_ops import FixedGELU, FixedLayerNorm, FixedSoftmax
+        if 'gelu' in fixed_operators:
+            gelu_type = FixedGELU
+            if gelu_input_bits is not None:
+                gelu_type = partial(FixedGELU, input_bits=gelu_input_bits)
         if 'layernorm' in fixed_operators:
             layernorm_type = FixedLayerNorm
             if layernorm_input_bits is not None:
@@ -226,7 +233,7 @@ def replace_modules(model, mode, entries, bits, *, ln_entries=None, ln_bits=None
         nonlocal count
         for name, child in list(module.named_children()):
             if 'gelu' in luts and isinstance(child, nn.GELU):
-                setattr(module, name, ApproxGELU(luts['gelu']))
+                setattr(module, name, gelu_type(luts['gelu']))
                 count += 1
             elif 'rsqrt' in luts and isinstance(child, nn.LayerNorm):
                 setattr(module, name, layernorm_type(child, luts['rsqrt']))

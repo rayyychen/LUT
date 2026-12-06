@@ -1,9 +1,9 @@
 import unittest
 import torch
 from torch import nn
-from ops import IntegerPWL, ApproxSoftmax, ApproxLayerNorm, scaled_positive, replace_modules
+from ops import IntegerPWL, ApproxGELU, ApproxSoftmax, ApproxLayerNorm, scaled_positive, replace_modules
 from evaluate import HuggingFaceImages
-from fixed_ops import FixedLayerNorm, FixedSoftmax, layernorm_variance, scaled_positive_fixed
+from fixed_ops import FixedGELU, FixedLayerNorm, FixedSoftmax, layernorm_variance, scaled_positive_fixed
 from PIL import Image
 
 
@@ -21,6 +21,30 @@ class TestOps(unittest.TestCase):
         torch.testing.assert_close(lut(torch.tensor([89 / 32, 1 / 64, 100.])),
                                    torch.tensor([178 / 64, -2 / 128, 254 / 64]), rtol=0, atol=0)
         self.assertEqual(lut.stats()['input_saturated'], 1)
+
+    def test_fixed_gelu_uses_rounded_f5_codes_for_tails(self):
+        fixed = FixedGELU(IntegerPWL('gelu', 12, 10))
+        reference = ApproxGELU(IntegerPWL('gelu', 12, 10))
+        x = torch.tensor([-1200., -4.02, -4.01, -4., 0., 3.99, 4., 4.01, 4.02, 1200.])
+        rounded = (x * 32).round().clamp(-32768, 32767) / 32
+        torch.testing.assert_close(fixed(x), reference(rounded), rtol=0, atol=0)
+        stats = fixed.fixed_stats()
+        self.assertEqual(stats['input_saturated'], 2)
+        self.assertEqual(stats['positive_input_saturated'], 1)
+        self.assertEqual(stats['negative_tail'], 2)
+        self.assertEqual(stats['positive_tail'], 2)
+
+        codes = torch.arange(-32768, 32768, dtype=torch.float32) / 32
+        torch.testing.assert_close(fixed(codes), reference(codes), rtol=0, atol=0)
+
+    def test_fixed_gelu_12bit_only_clips_the_positive_output_tail(self):
+        reference = FixedGELU(IntegerPWL('gelu', 12, 10))
+        narrow = FixedGELU(IntegerPWL('gelu', 12, 10), input_bits=12)
+        inputs = torch.arange(-32768, 32768, dtype=torch.float32) / 32
+        torch.testing.assert_close(narrow(inputs), reference(inputs).clamp_max(2047 / 32), rtol=0, atol=0)
+        self.assertEqual(narrow.fixed_stats()['input_saturated'], 61440)
+        self.assertEqual(narrow.fixed_stats()['positive_input_saturated'], 30720)
+        self.assertEqual(narrow.fixed_stats()['max_input'], inputs[-1].item())
 
     def test_scaled_primitives(self):
         x = torch.tensor([1e-5, .1, 1., 10., 1000.])

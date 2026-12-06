@@ -1,0 +1,491 @@
+{
+  "mode": "all",
+  "model": "torchvision swin_t IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "data": "huggingface:ILSVRC/imagenet-1k:validation",
+  "image_count": 50000,
+  "subset_first_n": null,
+  "top1_percent": 81.266,
+  "top5_percent": 95.614,
+  "seconds": 1212.487441485995,
+  "batch_size": 32,
+  "device": "cuda",
+  "torch": "2.13.0+cu130",
+  "entries": 12,
+  "bits": 10,
+  "module_replacements": 41,
+  "lut_stats": {
+    "gelu": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/gelu/e12b10/qpwl_e12b10.json",
+      "inputs": 286003200000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 5,
+      "input_signed": true,
+      "input_saturated": 169800986
+    },
+    "exp": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/exp/e12b10/qpwl_e12b10.json",
+      "inputs": 109485600000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 4,
+      "input_signed": true,
+      "input_saturated": 0
+    },
+    "div": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/div/e12b10/qpwl_e12b10.json",
+      "inputs": 2234400000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 6,
+      "input_signed": false,
+      "input_saturated": 2558571
+    },
+    "rsqrt": {
+      "path": "/home/pingray/ttliu/lut/NQA-LUT/experiments/norm_benchmark/training/rsqrt/e8b10/qpwl_e8b10.json",
+      "inputs": 1122100000,
+      "outside": 0,
+      "input_bits": 8,
+      "input_shift": 6,
+      "input_signed": false,
+      "input_saturated": 28573
+    }
+  },
+  "dataset_fingerprint": "d1902e23cb920855",
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[232]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "ln_entries": 8,
+  "ln_bits": 10,
+  "gelu_policy": "LUT on [-4,4]; 0 below, identity above",
+  "arithmetic": "Fixed-point LUT input, left-segment ties and truncated product; FP32 operator boundary",
+  "input_bits": 8,
+  "lut_sha256": {
+    "gelu": "2e4fedeb51739b5dfd4f5b1bd1541615b9b2b10ac11d9eaa99f8dcd9b763ca15",
+    "exp": "f2fb82149cbc0d7aea55bd934191cf6fc6c7908767817fa71bf1d52d2c630913",
+    "div": "657b076654a158062dadeac273f1aec0480df15197c06198e2ace6ac7bd0d240",
+    "rsqrt": "4a6a59df6aa79679db220cf15f8e9e0b0e5cd2b7d07cf5c3abe7f2e1e82d5f16"
+  },
+  "torchvision": "0.28.0+cu130",
+  "source_sha256": {
+    "evaluate.py": "0229e64e6fa58165348a7052c8ad16354672a0ca53a55d091e5e8dda96b310dd",
+    "ops.py": "ee29f0509fd37ee2540068594347368a5074f810863337caa387ebc9e8c830c8",
+    "fixed_ops.py": "9b3200ad50fdffb2cedf3534391461b4a731538648c97bdbbd3d8020fa6630d0"
+  },
+  "replacement_counts": {
+    "gelu": 12,
+    "layernorm": 29,
+    "softmax_function_override": true
+  },
+  "softmax_tail_count": 22253441139,
+  "softmax_input_count": 109485600000,
+  "fixed_operators": [
+    "gelu",
+    "layernorm",
+    "softmax"
+  ],
+  "fixed_operator_stats": {
+    "gelu": {
+      "features.1.0.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 60211200000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 20.374797821044922,
+        "negative_tail": 514336800,
+        "positive_tail": 133132616
+      },
+      "features.1.1.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 60211200000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 9.166768074035645,
+        "negative_tail": 389297870,
+        "positive_tail": 597062
+      },
+      "features.3.0.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 30105600000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 10.221153259277344,
+        "negative_tail": 21876816,
+        "positive_tail": 554665
+      },
+      "features.3.1.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 30105600000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 7.965798854827881,
+        "negative_tail": 59710131,
+        "positive_tail": 66905
+      },
+      "features.5.0.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 15052800000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 6.059335231781006,
+        "negative_tail": 17830929,
+        "positive_tail": 5594
+      },
+      "features.5.1.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 15052800000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 6.289076805114746,
+        "negative_tail": 32174717,
+        "positive_tail": 9893
+      },
+      "features.5.2.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 15052800000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 7.450915813446045,
+        "negative_tail": 102029064,
+        "positive_tail": 110430
+      },
+      "features.5.3.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 15052800000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 9.449893951416016,
+        "negative_tail": 318731990,
+        "positive_tail": 295198
+      },
+      "features.5.4.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 15052800000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 18.369083404541016,
+        "negative_tail": 614564363,
+        "positive_tail": 3214085
+      },
+      "features.5.5.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 15052800000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 49.123958587646484,
+        "negative_tail": 573790863,
+        "positive_tail": 3202689
+      },
+      "features.7.0.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 7526400000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 31.153953552246094,
+        "negative_tail": 6573082878,
+        "positive_tail": 10848706
+      },
+      "features.7.1.mlp.1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "inputs": 7526400000,
+        "input_saturated": 0,
+        "positive_input_saturated": 0,
+        "max_input": 31.429195404052734,
+        "negative_tail": 2177227767,
+        "positive_tail": 13109167
+      }
+    },
+    "softmax": {
+      "input_fraction_bits": 7,
+      "input_bits": 16,
+      "input_quantization": "before_row_max",
+      "intermediate_bits": 32,
+      "inputs": 109485600000,
+      "input_saturated": 0,
+      "exp_fraction_bits": 15,
+      "rows": 2234400000,
+      "mean_row_sum_abs_error": 0.005360197662571815,
+      "max_row_sum_abs_error": 0.022016167640686035
+    },
+    "layernorm": {
+      "features.0.2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 29,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.1.0.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 29,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.1.0.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 29,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.1.1.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 29,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.1.1.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 29,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.2.norm": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 15052800000,
+        "input_saturated": 0
+      },
+      "features.3.0.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 30,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.3.0.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 30,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.3.1.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 30,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.3.1.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 30,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.4.norm": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 32,
+        "epsilon_code": 168,
+        "inputs": 7526400000,
+        "input_saturated": 0
+      },
+      "features.5.0.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.0.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.1.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.1.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.2.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.2.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.3.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.3.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.4.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.4.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 0
+      },
+      "features.5.5.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 445309
+      },
+      "features.5.5.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 31,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 453396
+      },
+      "features.6.norm": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 33,
+        "epsilon_code": 168,
+        "inputs": 3763200000,
+        "input_saturated": 5114595
+      },
+      "features.7.0.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 32,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 118320
+      },
+      "features.7.0.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 32,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 183421
+      },
+      "features.7.1.norm1": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 32,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 637358
+      },
+      "features.7.1.norm2": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 32,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 1427609
+      },
+      "norm": {
+        "input_bits": 12,
+        "input_fraction_bits": 5,
+        "variance_fraction_bits": 24,
+        "square_accumulator_unsigned_bits": 32,
+        "epsilon_code": 168,
+        "inputs": 1881600000,
+        "input_saturated": 3023423
+      }
+    }
+  },
+  "gelu_input_bits": 12,
+  "softmax_precision": "int32",
+  "layernorm_input_bits": 12,
+  "layernorm_input_fraction_bits": 5,
+  "predictions_file": "../gelu16_f5/result.predictions.csv",
+  "predictions_sha256": "476bc9f7c877cc9d9382a0a5a22d7c5a779e156386878c4f8b57f7b87047ded7"
+}
