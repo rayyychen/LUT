@@ -1,0 +1,11 @@
+Swin-T 影像分類實驗設定
+
+• 模型｜Swin Transformer Tiny（Swin-T），使用 torchvision 的 ImageNet-1K 預訓練權重（IMAGENET1K_V1），共 28,288,354 個參數（約 28.3M）。
+• 資料集｜ImageNet-1K 完整驗證集，包含 1,000 類、50,000 張影像。採用官方前處理，將影像短邊縮放至 232 像素後，中央裁切為 224 × 224。
+• 執行環境｜PyTorch 2.13.0、torchvision 0.28.0（CUDA 13.0 版本），在 GPU 上推論，每批 32 張影像。
+• 評估方式｜固定預訓練權重，在相同驗證集上比較原生 FP32 與 GELU、Softmax、LayerNorm 的 LUT 替換設定。以 Top-1、Top-5 準確率及相對基準的變化（百分點）評估。
+• 本實驗 FP32 基準｜Top-1 81.470%，Top-5 95.768%。
+
+資料來源（備註）
+• torchvision Swin-T 官方文件　https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.swin_t.html
+• 本專案的主線 FP32 執行紀錄　swin_imagenet/results/main/fp32/baseline.json

@@ -31,7 +31,8 @@ class TestOtherSwin(unittest.TestCase):
                 size = weights.transforms().crop_size[0]
                 dataset = torch.utils.data.TensorDataset(torch.randn(1, 3, size, size), torch.tensor([2]))
                 args = SimpleNamespace(model=name, device='cpu', batch_size=1, workers=0,
-                                       entries=10, bits=8, input_bits=10, max_images=1)
+                                       entries=10, bits=8, ln_bits=8, input_bits=10,
+                                       fixed_operators=[], max_images=1)
                 with patch('evaluate_other_swin.models.get_model', side_effect=lambda *a, **kw: copy.deepcopy(template)):
                     baseline, baseline_rows = run_model(args, weights, dataset, 'fixture', 'baseline', Path(directory) / 'baseline.json')
                     result, rows = run_model(args, weights, dataset, 'fixture', 'all', Path(directory) / 'all.json')

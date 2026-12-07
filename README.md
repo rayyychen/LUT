@@ -41,19 +41,19 @@
 2. **用單算子結果挑表。** 在 8-bit LUT 輸入下，`e12b10` 的 GELU 和 Softmax Top-1 各距 `e16b10` 5 張和 9 張，每張 LUT 可少 4 段。Softmax 的 `e10b10` Top-1 其實多 1 張，Top-5 同分。GELU 從 `e10b10` 到 `e12b10` 則多 13 張，因此採一組共用的 GELU／EXP／DIV 設定 `e12b10`。LayerNorm 採 `e8b10`，升到 `e12b10` 只多 2 張 Top-1。b12 仍有可見的個別增益，例如 GELU 的 `e12b12` 比 `e12b10` 多 16 張 Top-1，Top-5 少 5 張。這裡選 b10，取捨是較窄的係數與斷點，以及三個算子接近 FP32 的單獨替換分數。
 3. **從選定點往下做整數化。** 先前 `e16b10` 原型把 Softmax、LayerNorm 都整數化後，相對同表格 LUT-core，Top-1 +0.002 pp、Top-5 −0.048 pp，因此完整組合也一起量測 Top-5。現在以所選 LUT 的完整整數組合建立後續縮位寬的參考點。
 
-## 組合替換與跨模型結果
+## 跨模型全替換結果
 
-Swin-T 先比較了 **GELU＋Softmax** 和 **GELU＋Softmax＋LayerNorm**。例如固定 8-bit LUT 入口、GELU／EXP／DIV `e16b10`，前者是 81.440%／95.782%，加入 `e8b10` RSQRT 後是 81.400%／95.756%。加入 LayerNorm 時 Top-1／Top-5 分別少 0.040／0.026 pp。完整的組別與逐圖變化見 [Swin-T 組合對照](swin_imagenet/results/archive/rsqrt_b10/summary.md)。
+Swin-T、Swin-S、Swin-V2-T 採用相同的 LUT 設定：8-bit LUT 輸入、10-bit 係數與斷點，GELU／EXP／DIV 各 12 段，RSQRT 8 段。Softmax 與 LayerNorm 採用主線整數參考路徑。各模型使用自身的 torchvision IMAGENET1K_V1 權重與官方前處理，在 ImageNet-1K 的 50,000 張驗證圖上和各自的原生 FP32 基準逐圖配對。
 
-接著看已完成的**跨模型全替換**。三個模型都用 GELU／EXP／DIV `e10b8`、RSQRT `e8b8`，在 50,000 張驗證圖上各自對照自己的原生 FP32。表中「Δ」是全替換分數減去該模型的 FP32 分數。
+| 模型 | FP32 Top-1 | 全替換 Top-1 | Δ Top-1（百分點） |
+|---|---:|---:|---:|
+| [Swin-T](swin_imagenet/results/main/reference/comparison.json) | 81.470% | 81.396% | −0.074 |
+| [Swin-S](swin_imagenet/results/main/other_swin/swin_s/comparison.json) | 83.190% | 83.134% | −0.056 |
+| [Swin-V2-T](swin_imagenet/results/main/other_swin/swin_v2_t/comparison.json) | 82.068% | 81.838% | −0.230 |
 
-| 模型 | 原生 FP32 Top-1／Top-5 | 8-bit LUT 全替換 Top-1／Top-5 | 8-bit Δ Top-1／Top-5（pp） | 10-bit LUT 全替換 Top-1／Top-5 | 10-bit Δ Top-1／Top-5（pp） |
-|---|---:|---:|---:|---:|---:|
-| Swin-T | 81.470%／95.768% | 81.366%／95.782% | −0.104／+0.014 | 81.364%／95.776% | −0.106／+0.008 |
-| Swin-S | 83.190%／96.360% | 83.212%／96.414% | +0.022／+0.054 | 83.212%／96.406% | +0.022／+0.046 |
-| Swin-V2-T | 82.068%／96.132% | 82.020%／96.082% | −0.048／−0.050 | 82.022%／96.072% | −0.046／−0.060 |
+Δ 為全替換準確率減去同一模型的 FP32 基準。三個模型的 Top-1 最大絕對差為 **0.230 個百分點**。
 
-這批結果顯示，同一組 LUT 全替換能在三個 backbone 上運行，三者的 Top-1 與各自 FP32 相差至多 0.106 pp。Swin-S 兩項略升，Swin-V2-T 兩項略降。這批跨模型結果對應較早的 LUT-core 設定。 [8-bit 原始結果](swin_imagenet/results/archive/input8/summary.md) · [10-bit 原始結果](swin_imagenet/results/archive/input10/summary.md)
+[跨模型 Top-1 投影片圖](slide_assets/combined_cross_model_top1.png)
 
 ## 主線 e12 完整整數組合
 

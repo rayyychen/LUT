@@ -1,0 +1,23 @@
+{
+  "mode": "all",
+  "entries": 12,
+  "bits": 10,
+  "top1_percent": 83.134,
+  "top5_percent": 96.338,
+  "top1_drop_pp": 0.055999999999997385,
+  "top5_drop_pp": 0.02200000000000557,
+  "top1_transitions": {
+    "both_correct": 41411,
+    "correct_to_wrong": 184,
+    "wrong_to_correct": 156,
+    "both_wrong": 8249,
+    "top1_prediction_changed": 556
+  },
+  "top5_transitions": {
+    "both_correct": 48099,
+    "correct_to_wrong": 81,
+    "wrong_to_correct": 70,
+    "both_wrong": 1750,
+    "top1_prediction_changed": 556
+  }
+}

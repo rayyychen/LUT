@@ -22,16 +22,19 @@ HERE = Path(__file__).resolve().parent
 
 
 def run_model(args, weights, dataset, fingerprint, mode, path):
+    fixed_operators = args.fixed_operators if mode == 'all' else []
+    sources = ('evaluate_other_swin.py', 'evaluate.py', 'ops.py', 'fixed_ops.py')
     metadata = {'model': f'torchvision {args.model} {weights.name}', 'weights_url': weights.url,
                 'data': 'huggingface:ILSVRC/imagenet-1k:validation', 'dataset_fingerprint': fingerprint,
                 'preprocessing': repr(weights.transforms()), 'image_count': len(dataset),
                 'subset_first_n': args.max_images, 'device': args.device, 'batch_size': args.batch_size,
                 'torch': torch.__version__, 'torchvision': torchvision.__version__,
-                'entries': args.entries, 'bits': args.bits, 'ln_entries': 8, 'ln_bits': 8,
+                'entries': args.entries, 'bits': args.bits, 'ln_entries': 8, 'ln_bits': args.ln_bits,
                 'input_bits': args.input_bits,
+                'fixed_operators': fixed_operators,
                 'mode': mode,
                 'source_sha256': {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-                                  for name in ('evaluate_other_swin.py', 'evaluate.py', 'ops.py')}}
+                                  for name in sources}}
     if path.exists():
         result, rows = load_run(path)
         if any(result.get(k) != v for k, v in metadata.items()):
@@ -57,7 +60,8 @@ def run_model(args, weights, dataset, fingerprint, mode, path):
             elif isinstance(module, nn.LayerNorm):
                 handles.append(module.register_forward_pre_hook(norm_hook))
     luts, softmax, replacements = replace_modules(model, mode, args.entries, args.bits,
-                                                 ln_entries=8, ln_bits=8, input_bits=args.input_bits)
+                                                 ln_entries=8, ln_bits=args.ln_bits, input_bits=args.input_bits,
+                                                 fixed_operators=fixed_operators)
     if mode == 'baseline':
         native = torch.nn.functional.softmax
         def tracked(x, dim=None, **kwargs):
@@ -129,11 +133,14 @@ def main():
     p.add_argument('--model', choices=['swin_s', 'swin_b', 'swin_v2_t', 'swin_v2_s', 'swin_v2_b'], required=True)
     p.add_argument('--entries', type=int, choices=[8, 10, 12, 16], default=10)
     p.add_argument('--bits', type=int, choices=[8, 10, 12], default=8)
+    p.add_argument('--ln-bits', type=int, choices=[8, 10, 12], default=8)
+    p.add_argument('--fixed-operators', nargs='+', choices=['softmax', 'layernorm'], default=[])
     p.add_argument('--input-bits', type=int, choices=LUT_INPUT_BITS, default=8)
     p.add_argument('--batch-size', type=int, default=8)
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--device', default='cuda')
     p.add_argument('--max-images', type=int, help='First-N smoke test only, stored separately')
+    p.add_argument('--validation-arrow-dir', type=Path, help='Use local ImageNet validation Arrow shards')
     p.add_argument('--output-dir', type=Path)
     args = p.parse_args()
     if args.batch_size < 1 or args.workers < 0 or (args.max_images is not None and not 1 <= args.max_images <= 50000):
@@ -143,17 +150,26 @@ def main():
     weights = models.get_model_weights(args.model).IMAGENET1K_V1
     for name in ('gelu', 'exp', 'div'):
         IntegerPWL(name, args.entries, args.bits, input_bits=args.input_bits)
-    IntegerPWL('rsqrt', 8, 8, input_bits=args.input_bits)
-    from datasets import load_dataset
-    ds = load_dataset('ILSVRC/imagenet-1k', data_files={'validation': 'data/validation-*.parquet'},
-                      split='validation', verification_mode='no_checks')
+    IntegerPWL('rsqrt', 8, args.ln_bits, input_bits=args.input_bits)
+    from datasets import Dataset, concatenate_datasets, load_dataset
+    if args.validation_arrow_dir is None:
+        ds = load_dataset('ILSVRC/imagenet-1k', data_files={'validation': 'data/validation-*.parquet'},
+                          split='validation', verification_mode='no_checks')
+    else:
+        shards = sorted(args.validation_arrow_dir.glob('imagenet-1k-validation*.arrow'))
+        if not shards:
+            p.error('No ImageNet validation Arrow shards found')
+        ds = concatenate_datasets([Dataset.from_file(str(shard)) for shard in shards])
     if len(ds) != 50000 or len(ds.features['label'].names) != 1000:
         raise ValueError('Expected full ImageNet validation dataset')
     dataset = HuggingFaceImages(ds, weights.transforms())
     if args.max_images is not None:
         dataset = Subset(dataset, range(args.max_images))
+    configuration = f'e{args.entries}b{args.bits}'
+    if args.ln_bits != 8 or args.fixed_operators:
+        configuration += f'_rsqrt_e8b{args.ln_bits}' + ''.join(f'_fixed_{name}' for name in args.fixed_operators)
     output = (args.output_dir or HERE / 'results' / 'reproductions' / f'input{args.input_bits}' / 'other_swin' /
-              args.model / f'e{args.entries}b{args.bits}')
+              args.model / configuration)
     if args.max_images is not None:
         output = output / f'smoke_{args.max_images}'
     output.mkdir(parents=True, exist_ok=True)
