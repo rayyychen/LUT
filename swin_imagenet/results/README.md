@@ -1,6 +1,6 @@
 # Swin ImageNet 實驗結果
 
-完整主線報告在 [repo 根目錄的 README](../../README.md)。圖表、同批 FP32 基準、逐圖預測和各輪原始結果放在 [`main/`](main/)。
+完整主線報告在 [repo 根目錄的 README](../../README.md)，主線 Top-1 與 Top-5 圖放在 [`slide_assets/`](../../slide_assets/)。同批 FP32 基準、逐圖預測和各輪原始結果放在 [`main/`](main/)。
 
 | 資料夾 | 內容 |
 |---|---|

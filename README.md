@@ -22,12 +22,12 @@
 
 因此三個算子都選少四段的表格往下測。下圖的星號是選定點。上排是 8-bit LUT 入口，下排是 10-bit。橫軸是 LUT 段數（e），線條顏色是係數與斷點位寬（b）。縱軸越低，分數越高；0 表示與 FP32 持平。
 
-![三個單算子相對 FP32 的 Top-1 下降幅度，上排為 8-bit LUT 入口，下排為 10-bit](swin_imagenet/results/main/selection/accuracy_drop.png)
+![三個單算子相對 FP32 的 Top-1 下降幅度，上排為 8-bit LUT 入口，下排為 10-bit](slide_assets/accuracy_drop.png)
 
 <details>
 <summary>展開 Top-5 折線圖</summary>
 
-![三個單算子相對 FP32 的 Top-5 下降幅度](swin_imagenet/results/main/selection/accuracy_drop_top5.png)
+![三個單算子相對 FP32 的 Top-5 下降幅度](slide_assets/accuracy_drop_top5.png)
 
 </details>
 
