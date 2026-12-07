@@ -1,5 +1,0 @@
-Experimental Setup
-
-• Model — Swin-T · 28.3M parameters
-• Dataset — ImageNet-1K validation · 50,000 images · 1,000 classes
-• FP32 baseline — 81.470% Top-1 · 95.768% Top-5
